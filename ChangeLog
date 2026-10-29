@@ -1,5 +1,12 @@
 2026-10-30  Pádraig Brady  <P@draigBrady.com>
 
+	nstrftime, fprintftime: fix stale errno upon field width overflow
+	This issue was introduced in commit 42ea6679 (Nov 2025).
+	* lib/strftime.c (__strftime_internal): Set errno=ERANGE
+	upon width overflow.
+
+2026-10-30  Pádraig Brady  <P@draigBrady.com>
+
 	nstrftime, fprintftime: fix buffer overflow when padding
 	* lib/strftime.c (do_number_sign_and_padding): Check buffer limits
 	before writing padding, which was inadvertently removed in
