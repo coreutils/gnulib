@@ -1,3 +1,18 @@
+2026-11-28  Andreas Gruenbacher <andreas.gruenbacher@gmail.com>
+
+	qcopy-acl: Fix xattr copying regression (regr. 2023-01-12).
+	Commit eb6a8a4dfb ("qcopy-acl: Optimize copying of ACLs by directly
+	copying the attributes.") caused qcopy_acl() not to override the ACL of
+	the destination file if the source file doesn't have an ACL, and
+	likewise for the default ACL.
+	* lib/qcopy-acl.c (is_attr_permissions): Remember the POSIX ACL
+	attributes that were copied in struct copy_context.
+	(qcopy_acl): Clarify that the source and destination files are supposed
+	to have the same file type and that the non-permission bits of the
+	destination file are always set.  When POSIX ACLs are not copied as
+	xattrs, initialize the POSIX ACLs of the destination file based on the
+	file mode.
+
 2026-11-28  Bruno Haible  <bruno@clisp.org>
 
 	getdate: Fix test failures that occur near the end of a month.
