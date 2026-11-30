@@ -7,6 +7,7 @@ m4/fchdir.m4
 
 Depends-on:
 unistd-h
+dirent-h
 dirinfo-abstract [test $HAVE_FCHDIR = 0 || test $REPLACE_FCHDIR = 1]
 chdir            [test $HAVE_FCHDIR = 0 || test $REPLACE_FCHDIR = 1]
 

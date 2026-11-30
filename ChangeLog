@@ -1,3 +1,9 @@
+2026-11-29  Bruno Haible  <bruno@clisp.org>
+
+	fchdir: Fix dependencies (regression 2026-11-25).
+	Reported by Mohammad-Reza Nabipoor <mnabipoor@gnu.org>.
+	* modules/fchdir (Depends-on): Add back dirent-h.
+
 2026-11-29  Andreas Gruenbacher  <andreas.gruenbacher@gmail.com>
 
 	qcopy-acl: compatibility fixes
