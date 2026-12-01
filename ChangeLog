@@ -1,3 +1,9 @@
+2026-12-01  Bruno Haible  <bruno@clisp.org>
+
+	closedir: Fix crash on MSVC (regression 2026-11-25).
+	* lib/closedir.c: Include <unistd.h>.
+	* modules/closedir (Depends-on): Add 'close'.
+
 2026-11-29  Bruno Haible  <bruno@clisp.org>
 
 	fchdir: Fix dependencies (regression 2026-11-25).

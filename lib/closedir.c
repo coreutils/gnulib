@@ -22,6 +22,7 @@
 #include <stdlib.h>
 
 #if REPLACE_FCHDIR
+# include <unistd.h> /* for close() */
 # include "dirinfo-abstract.h"
 #endif
 
