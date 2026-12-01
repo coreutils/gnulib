@@ -67,10 +67,10 @@ closedir (DIR *dirp)
 #endif
 
 #if GNULIB_defined_DIR
-  if (retval >= 0)
+  if (retval >= 0 && fd >= 0)
     close (fd);
 #elif REPLACE_FCHDIR
-  if (retval >= 0)
+  if (retval >= 0 && fd >= 0)
     _gl_unregister_fd (fd);
 #endif
 

@@ -1,5 +1,11 @@
 2026-12-01  Bruno Haible  <bruno@clisp.org>
 
+	closedir: Optimize.
+	* lib/closedir.c (closedir): No need to call close or _gl_unregister_fd
+	on a negative fd.
+
+2026-12-01  Bruno Haible  <bruno@clisp.org>
+
 	closedir: Fix crash on MSVC (regression 2026-11-25).
 	* lib/closedir.c: Include <unistd.h>.
 	* modules/closedir (Depends-on): Add 'close'.
