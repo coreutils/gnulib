@@ -1,3 +1,10 @@
+2026-12-02  Bruno Haible  <bruno@clisp.org>
+
+	Fix link error when libunistring 1.5 is preinstalled (regr. 2026-11-17).
+	* modules/unilbrk/u*-possible-linebreaks (configure.ac): Bump required
+	libunistring version.
+	* modules/unilbrk/u*-width-linebreaks (configure.ac): Add comment.
+
 2026-12-01  Bruno Haible  <bruno@clisp.org>
 
 	closedir: Optimize.

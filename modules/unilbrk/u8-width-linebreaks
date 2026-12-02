@@ -12,6 +12,8 @@ uniwidth/width
 unistr/u8-mbtouc-unsafe
 
 configure.ac:
+# Note: When bumping this version number, you need to bump the one in
+# modules/unilbrk/u8-possible-linebreaks to the same value.
 gl_LIBUNISTRING_MODULE([1.6], [unilbrk/u8-width-linebreaks])
 
 Makefile.am:
