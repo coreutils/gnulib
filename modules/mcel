@@ -13,6 +13,7 @@ limits-h
 mbrtoc32
 bool
 uchar-h
+wchar-h
 verify
 
 configure.ac:
