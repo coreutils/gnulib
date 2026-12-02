@@ -1,3 +1,10 @@
+2026-12-02  Pádraig Brady  <P@draigBrady.com>
+
+	mcel: fix missing wchar.h dependency
+	* lib/mcel.h: Include wchar.h directly needed for wint_t.
+	Since commit b6d5b2f729 uchar.h only includes it in some cases.
+	* modules/mcel: Depend on wchar-h.
+
 2026-12-02  Bruno Haible  <bruno@clisp.org>
 
 	Fix link error when libunistring 1.5 is preinstalled (regr. 2026-11-17).

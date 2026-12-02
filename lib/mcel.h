@@ -102,6 +102,7 @@
 #include <limits.h>
 #include <stddef.h>
 #include <uchar.h>
+#include <wchar.h>
 
 _GL_INLINE_HEADER_BEGIN
 #ifndef MCEL_INLINE
