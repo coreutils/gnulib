@@ -1,5 +1,13 @@
 2026-12-02  Bruno Haible  <bruno@clisp.org>
 
+	havelib: Add support for MSVC.
+	* build-aux/config.rpath (MSVC): New variable.
+	(libext): Don't make assumptions about the compiler.
+	(libname_spec): With MSVC, drop the 'lib' prefix.
+	(library_names_spec): Correct value for mingw and value for MSVC.
+
+2026-12-02  Bruno Haible  <bruno@clisp.org>
+
 	havelib: Recognize the *-*-windows* config triplets introduced in 2023.
 	* build-aux/config.libpath: Treat windows* as equivalent to mingw*.
 	* build-aux/config.rpath: Likewise.
