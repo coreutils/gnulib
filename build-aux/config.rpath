@@ -92,15 +92,27 @@ if test $# -lt 1; then
   func_fatal_error "too few arguments"
 fi
 
-# All known linkers require a '.a' archive for static linking (except MSVC,
-# which needs '.lib').
-libext=a
-shrext=.so
-
 host="$1"
 host_cpu=`echo "$host" | sed 's/^\([^-]*\)-\([^-]*\)-\(.*\)$/\1/'`
 host_vendor=`echo "$host" | sed 's/^\([^-]*\)-\([^-]*\)-\(.*\)$/\2/'`
 host_os=`echo "$host" | sed 's/^\([^-]*\)-\([^-]*\)-\(.*\)$/\3/'`
+
+# Test whether the compiler is MSVC (or an MSVC-compatible clang).
+MSVC=no
+case "$host_os" in
+  mingw* | windows*)
+    { echo '#ifdef _MSC_VER'; echo 'msvc'; echo '#endif'; } > conftest.c
+    if $CC -E conftest.c | grep msvc > /dev/null; then
+      MSVC=yes
+    fi
+    rm -f conftest.c
+    ;;
+esac
+
+# All known linkers require a '.a' archive for static linking (except MSVC,
+# which needs '.lib').
+libext=a
+shrext=.so
 
 # Code taken from libtool.m4's _LT_CC_BASENAME.
 
@@ -416,12 +428,9 @@ else
     bsdi[45]*)
       ;;
     cygwin* | mingw* | windows* | pw32* | cegcc*)
-      # When not using gcc, we currently assume that we are using
-      # Microsoft Visual C++.
       # hardcode_libdir_flag_spec is actually meaningless, as there is
       # no search path for DLLs.
       hardcode_libdir_flag_spec=' '
-      libext=lib
       ;;
     darwin* | rhapsody*)
       hardcode_direct=no
@@ -601,8 +610,14 @@ case "$host_os" in
     library_names_spec='$libname$shrext'
     ;;
   cygwin* | mingw* | windows* | pw32* | cegcc*)
+    if test $MSVC = yes; then
+      libext=lib
+      libname_spec='$name'
+      library_names_spec='$libname.dll.lib $libname.lib'
+    else
+      library_names_spec='$libname.dll.a $libname.a'
+    fi
     shrext=.dll
-    library_names_spec='$libname.dll.a $libname.lib'
     ;;
   darwin* | rhapsody*)
     shrext=.dylib
