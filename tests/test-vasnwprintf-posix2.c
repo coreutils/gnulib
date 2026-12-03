@@ -295,9 +295,9 @@ main (int argc, char *argv[])
       wchar_t *result = asnwprintf (NULL, &length, L"%'.5g", 3141592653.5897932386);
       ASSERT (result != NULL);
       #if defined _WIN32 && !defined __CYGWIN__
-        /* Native Windows uses 3 digits for the exponent.  */
-        ASSERT (length == 11);
-        ASSERT (wcscmp (result, L"3,1416e+009") == 0);
+        /* Native Windows may use 3 digits for the exponent.  */
+        ASSERT ((length == 11 && wcscmp (result, L"3,1416e+009") == 0)
+                || (length == 10 && wcscmp (result, L"3,1416e+09") == 0));
       #else
         ASSERT (length == 10);
         ASSERT (wcscmp (result, L"3,1416e+09") == 0);
@@ -309,9 +309,9 @@ main (int argc, char *argv[])
       wchar_t *result = asnwprintf (NULL, &length, L"%'.5g", -3141592653.5897932386);
       ASSERT (result != NULL);
       #if defined _WIN32 && !defined __CYGWIN__
-        /* Native Windows uses 3 digits for the exponent.  */
-        ASSERT (length == 12);
-        ASSERT (wcscmp (result, L"-3,1416e+009") == 0);
+        /* Native Windows may use 3 digits for the exponent.  */
+        ASSERT ((length == 12 && wcscmp (result, L"-3,1416e+009") == 0)
+                || (length == 11 && wcscmp (result, L"-3,1416e+09") == 0));
       #else
         ASSERT (length == 11);
         ASSERT (wcscmp (result, L"-3,1416e+09") == 0);

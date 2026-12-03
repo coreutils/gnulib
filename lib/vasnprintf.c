@@ -648,6 +648,20 @@ num_thousands_separators (const signed char *grouping, size_t ndigits)
 # endif
 #endif
 
+/* Whether the native printf has a minimum of 3 exponent digits.
+   (Most implementations have a minimum of 2 exponent digits.)
+   This is the case only on native Windows:
+     - With mingw __USE_MINGW_ANSI_STDIO=0 or MSVC it depends on the runtime
+       library: MSVCRT -> 3 digits, UCRT -> 2 digits.
+     - With mingw __USE_MINGW_ANSI_STDIO=1, it was changed on 2018-05-06:
+       mingw < 6.0.0 -> 3 digits, mingw >= 6.0.0 -> 2 digits.  */
+#if defined _WIN32 && !defined __CYGWIN__ \
+    && (defined __MINGW32__ && __USE_MINGW_ANSI_STDIO \
+        ? __MINGW64_VERSION_MAJOR < 6 \
+        : !defined _UCRT)
+# define THREE_EXPONENT_DIGITS 1
+#endif
+
 #if NEED_PRINTF_INFINITE_DOUBLE && !NEED_PRINTF_DOUBLE
 
 /* Equivalent to !isfinite(x) || x == 0, but does not require libm.  */
@@ -5913,7 +5927,7 @@ VASNPRINTF (DCHAR_T *resultbuf, size_t *lengthp,
                                   static const wchar_t decimal_format[] =
                                     /* Produce the same number of exponent digits
                                        as the native printf implementation.  */
-#    if defined _WIN32 && ! defined __CYGWIN__
+#    if THREE_EXPONENT_DIGITS
                                     { '%', '+', '.', '3', 'd', '\0' };
 #    else
                                     { '%', '+', '.', '2', 'd', '\0' };
@@ -5927,7 +5941,7 @@ VASNPRINTF (DCHAR_T *resultbuf, size_t *lengthp,
                                   static const char decimal_format[] =
                                     /* Produce the same number of exponent digits
                                        as the native printf implementation.  */
-#    if defined _WIN32 && ! defined __CYGWIN__
+#    if THREE_EXPONENT_DIGITS
                                     "%+.3d";
 #    else
                                     "%+.2d";
@@ -6175,7 +6189,7 @@ VASNPRINTF (DCHAR_T *resultbuf, size_t *lengthp,
                                           static const wchar_t decimal_format[] =
                                             /* Produce the same number of exponent digits
                                                as the native printf implementation.  */
-#    if defined _WIN32 && ! defined __CYGWIN__
+#    if THREE_EXPONENT_DIGITS
                                             { '%', '+', '.', '3', 'd', '\0' };
 #    else
                                             { '%', '+', '.', '2', 'd', '\0' };
@@ -6189,7 +6203,7 @@ VASNPRINTF (DCHAR_T *resultbuf, size_t *lengthp,
                                           static const char decimal_format[] =
                                             /* Produce the same number of exponent digits
                                                as the native printf implementation.  */
-#    if defined _WIN32 && ! defined __CYGWIN__
+#    if THREE_EXPONENT_DIGITS
                                             "%+.3d";
 #    else
                                             "%+.2d";
@@ -6246,7 +6260,7 @@ VASNPRINTF (DCHAR_T *resultbuf, size_t *lengthp,
                                 *p++ = '+';
                                 /* Produce the same number of exponent digits as
                                    the native printf implementation.  */
-#   if defined _WIN32 && ! defined __CYGWIN__
+#   if THREE_EXPONENT_DIGITS
                                 *p++ = '0';
 #   endif
                                 *p++ = '0';

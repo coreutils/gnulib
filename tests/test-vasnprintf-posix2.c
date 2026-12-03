@@ -361,9 +361,9 @@ main (int argc, char *argv[])
       char *result = asnprintf (NULL, &length, "%'.5g", 3141592653.5897932386);
       ASSERT (result != NULL);
       #if defined _WIN32 && !defined __CYGWIN__
-        /* Native Windows uses 3 digits for the exponent.  */
-        ASSERT (length == 11);
-        ASSERT (streq (result, "3,1416e+009"));
+        /* Native Windows may use 3 digits for the exponent.  */
+        ASSERT ((length == 11 && streq (result, "3,1416e+009"))
+                || (length == 10 && streq (result, "3,1416e+09")));
       #else
         ASSERT (length == 10);
         ASSERT (streq (result, "3,1416e+09"));
@@ -375,9 +375,9 @@ main (int argc, char *argv[])
       char *result = asnprintf (NULL, &length, "%'.5g", -3141592653.5897932386);
       ASSERT (result != NULL);
       #if defined _WIN32 && !defined __CYGWIN__
-        /* Native Windows uses 3 digits for the exponent.  */
-        ASSERT (length == 12);
-        ASSERT (streq (result, "-3,1416e+009"));
+        /* Native Windows may use 3 digits for the exponent.  */
+        ASSERT ((length == 12 && streq (result, "-3,1416e+009"))
+                || (length == 11 && streq (result, "-3,1416e+09")));
       #else
         ASSERT (length == 11);
         ASSERT (streq (result, "-3,1416e+09"));
