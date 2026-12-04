@@ -445,6 +445,19 @@ test_function (wchar_t * (*my_asnwprintf) (wchar_t *, size_t *, const wchar_t *,
     free (result);
   }
 
+  { /* FLAG_SHOWSIGN with FLAG_ZERO.  */
+    size_t length;
+    wchar_t *result =
+      my_asnwprintf (NULL, &length, L"%+012a %d", 1.75, 33, 44, 55);
+    ASSERT (result != NULL);
+    ASSERT (wcscmp (result, L"+0x0001.cp+0 33") == 0
+            || wcscmp (result, L"+0x0003.8p-1 33") == 0
+            || wcscmp (result, L"+0x000007p-2 33") == 0
+            || wcscmp (result, L"+0x00000ep-3 33") == 0);
+    ASSERT (length == wcslen (result));
+    free (result);
+  }
+
   { /* FLAG_SPACE.  */
     size_t length;
     wchar_t *result =
@@ -886,6 +899,19 @@ test_function (wchar_t * (*my_asnwprintf) (wchar_t *, size_t *, const wchar_t *,
     free (result);
   }
 
+  { /* FLAG_SHOWSIGN with FLAG_ZERO.  */
+    size_t length;
+    wchar_t *result =
+      my_asnwprintf (NULL, &length, L"%+012La %d", 1.75L, 33, 44, 55);
+    ASSERT (result != NULL);
+    ASSERT (wcscmp (result, L"+0x0001.cp+0 33") == 0
+            || wcscmp (result, L"+0x0003.8p-1 33") == 0
+            || wcscmp (result, L"+0x000007p-2 33") == 0
+            || wcscmp (result, L"+0x00000ep-3 33") == 0);
+    ASSERT (length == wcslen (result));
+    free (result);
+  }
+
   { /* FLAG_SPACE.  */
     size_t length;
     wchar_t *result =
@@ -960,6 +986,28 @@ test_function (wchar_t * (*my_asnwprintf) (wchar_t *, size_t *, const wchar_t *,
     ASSERT (wcslen (result) == 50 + 3
             && wcsisnan (result, wcsspn (result, L" "), wcslen (result) - 3, 0)
             && wcscmp (result + wcslen (result) - 3, L" 33") == 0);
+    ASSERT (length == wcslen (result));
+    free (result);
+  }
+
+  /* Test the support of the %d format directive.  */
+
+  { /* FLAG_SHOWSIGN with FLAG_ZERO.  */
+    size_t length;
+    wchar_t *result =
+      my_asnwprintf (NULL, &length, L"%+05d %d", 42, 33, 44, 55);
+    ASSERT (result != NULL);
+    ASSERT (wcscmp (result, L"+0042 33") == 0);
+    ASSERT (length == wcslen (result));
+    free (result);
+  }
+
+  { /* FLAG_SPACE with FLAG_ZERO.  */
+    size_t length;
+    wchar_t *result =
+      my_asnwprintf (NULL, &length, L"% 05d %d", 42, 33, 44, 55);
+    ASSERT (result != NULL);
+    ASSERT (wcscmp (result, L" 0042 33") == 0);
     ASSERT (length == wcslen (result));
     free (result);
   }
@@ -1200,6 +1248,16 @@ test_function (wchar_t * (*my_asnwprintf) (wchar_t *, size_t *, const wchar_t *,
       my_asnwprintf (NULL, &length, L"%+f %d", 1.75, 33, 44, 55);
     ASSERT (result != NULL);
     ASSERT (wcscmp (result, L"+1.750000 33") == 0);
+    ASSERT (length == wcslen (result));
+    free (result);
+  }
+
+  { /* FLAG_SHOWSIGN with FLAG_ZERO.  */
+    size_t length;
+    wchar_t *result =
+      my_asnwprintf (NULL, &length, L"%+012f %d", 1.75, 33, 44, 55);
+    ASSERT (result != NULL);
+    ASSERT (wcscmp (result, L"+0001.750000 33") == 0);
     ASSERT (length == wcslen (result));
     free (result);
   }
@@ -1616,6 +1674,16 @@ test_function (wchar_t * (*my_asnwprintf) (wchar_t *, size_t *, const wchar_t *,
       my_asnwprintf (NULL, &length, L"%+Lf %d", 1.75L, 33, 44, 55);
     ASSERT (result != NULL);
     ASSERT (wcscmp (result, L"+1.750000 33") == 0);
+    ASSERT (length == wcslen (result));
+    free (result);
+  }
+
+  { /* FLAG_SHOWSIGN with FLAG_ZERO.  */
+    size_t length;
+    wchar_t *result =
+      my_asnwprintf (NULL, &length, L"%+012Lf %d", 1.75L, 33, 44, 55);
+    ASSERT (result != NULL);
+    ASSERT (wcscmp (result, L"+0001.750000 33") == 0);
     ASSERT (length == wcslen (result));
     free (result);
   }
@@ -2271,6 +2339,17 @@ test_function (wchar_t * (*my_asnwprintf) (wchar_t *, size_t *, const wchar_t *,
     free (result);
   }
 
+  { /* FLAG_SHOWSIGN with FLAG_ZERO.  */
+    size_t length;
+    wchar_t *result =
+      my_asnwprintf (NULL, &length, L"%+015e %d", 1.75, 33, 44, 55);
+    ASSERT (result != NULL);
+    ASSERT (wcscmp (result, L"+001.750000e+00 33") == 0
+            || wcscmp (result, L"+01.750000e+000 33") == 0);
+    ASSERT (length == wcslen (result));
+    free (result);
+  }
+
   { /* FLAG_SPACE.  */
     size_t length;
     wchar_t *result =
@@ -2719,6 +2798,17 @@ test_function (wchar_t * (*my_asnwprintf) (wchar_t *, size_t *, const wchar_t *,
     free (result);
   }
 
+  { /* FLAG_SHOWSIGN with FLAG_ZERO.  */
+    size_t length;
+    wchar_t *result =
+      my_asnwprintf (NULL, &length, L"%+015Le %d", 1.75L, 33, 44, 55);
+    ASSERT (result != NULL);
+    ASSERT (wcscmp (result, L"+001.750000e+00 33") == 0
+            || wcscmp (result, L"+01.750000e+000 33") == 0);
+    ASSERT (length == wcslen (result));
+    free (result);
+  }
+
   { /* FLAG_SPACE.  */
     size_t length;
     wchar_t *result =
@@ -3076,6 +3166,16 @@ test_function (wchar_t * (*my_asnwprintf) (wchar_t *, size_t *, const wchar_t *,
       my_asnwprintf (NULL, &length, L"%+g %d", 1.75, 33, 44, 55);
     ASSERT (result != NULL);
     ASSERT (wcscmp (result, L"+1.75 33") == 0);
+    ASSERT (length == wcslen (result));
+    free (result);
+  }
+
+  { /* FLAG_SHOWSIGN with FLAG_ZERO.  */
+    size_t length;
+    wchar_t *result =
+      my_asnwprintf (NULL, &length, L"%+010g %d", 1.75, 33, 44, 55);
+    ASSERT (result != NULL);
+    ASSERT (wcscmp (result, L"+000001.75 33") == 0);
     ASSERT (length == wcslen (result));
     free (result);
   }
@@ -3514,6 +3614,16 @@ test_function (wchar_t * (*my_asnwprintf) (wchar_t *, size_t *, const wchar_t *,
       my_asnwprintf (NULL, &length, L"%+Lg %d", 1.75L, 33, 44, 55);
     ASSERT (result != NULL);
     ASSERT (wcscmp (result, L"+1.75 33") == 0);
+    ASSERT (length == wcslen (result));
+    free (result);
+  }
+
+  { /* FLAG_SHOWSIGN with FLAG_ZERO.  */
+    size_t length;
+    wchar_t *result =
+      my_asnwprintf (NULL, &length, L"%+010Lg %d", 1.75L, 33, 44, 55);
+    ASSERT (result != NULL);
+    ASSERT (wcscmp (result, L"+000001.75 33") == 0);
     ASSERT (length == wcslen (result));
     free (result);
   }

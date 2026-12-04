@@ -334,6 +334,16 @@ test_function (int (*my_sprintf) (char *, const char *, ...))
     ASSERT (retval == strlen (result));
   }
 
+  { /* FLAG_SHOWSIGN with FLAG_ZERO.  */
+    int retval =
+      my_sprintf (result, "%+012a %d", 1.75, 33, 44, 55);
+    ASSERT (streq (result, "+0x0001.cp+0 33")
+            || streq (result, "+0x0003.8p-1 33")
+            || streq (result, "+0x000007p-2 33")
+            || streq (result, "+0x00000ep-3 33"));
+    ASSERT (retval == strlen (result));
+  }
+
   { /* FLAG_SPACE.  */
     int retval =
       my_sprintf (result, "% a %d", 1.75, 33, 44, 55);
@@ -670,6 +680,16 @@ test_function (int (*my_sprintf) (char *, const char *, ...))
     ASSERT (retval == strlen (result));
   }
 
+  { /* FLAG_SHOWSIGN with FLAG_ZERO.  */
+    int retval =
+      my_sprintf (result, "%+012La %d", 1.75L, 33, 44, 55);
+    ASSERT (streq (result, "+0x0001.cp+0 33")
+            || streq (result, "+0x0003.8p-1 33")
+            || streq (result, "+0x000007p-2 33")
+            || streq (result, "+0x00000ep-3 33"));
+    ASSERT (retval == strlen (result));
+  }
+
   { /* FLAG_SPACE.  */
     int retval =
       my_sprintf (result, "% La %d", 1.75L, 33, 44, 55);
@@ -727,6 +747,22 @@ test_function (int (*my_sprintf) (char *, const char *, ...))
     ASSERT (strlen (result) == 50 + 3
             && strisnan (result, strspn (result, " "), strlen (result) - 3, 0)
             && strcmp (result + strlen (result) - 3, " 33") == 0);
+    ASSERT (retval == strlen (result));
+  }
+
+  /* Test the support of the %d format directive.  */
+
+  { /* FLAG_SHOWSIGN with FLAG_ZERO.  */
+    int retval =
+      my_sprintf (result, "%+05d %d", 42, 33, 44, 55);
+    ASSERT (streq (result, "+0042 33"));
+    ASSERT (retval == strlen (result));
+  }
+
+  { /* FLAG_SPACE with FLAG_ZERO.  */
+    int retval =
+      my_sprintf (result, "% 05d %d", 42, 33, 44, 55);
+    ASSERT (streq (result, " 0042 33"));
     ASSERT (retval == strlen (result));
   }
 
@@ -922,6 +958,13 @@ test_function (int (*my_sprintf) (char *, const char *, ...))
     int retval =
       my_sprintf (result, "%+f %d", 1.75, 33, 44, 55);
     ASSERT (strcmp (result, "+1.750000 33") == 0);
+    ASSERT (retval == strlen (result));
+  }
+
+  { /* FLAG_SHOWSIGN with FLAG_ZERO.  */
+    int retval =
+      my_sprintf (result, "%+012f %d", 1.75, 33, 44, 55);
+    ASSERT (streq (result, "+0001.750000 33"));
     ASSERT (retval == strlen (result));
   }
 
@@ -1245,6 +1288,13 @@ test_function (int (*my_sprintf) (char *, const char *, ...))
     int retval =
       my_sprintf (result, "%+Lf %d", 1.75L, 33, 44, 55);
     ASSERT (strcmp (result, "+1.750000 33") == 0);
+    ASSERT (retval == strlen (result));
+  }
+
+  { /* FLAG_SHOWSIGN with FLAG_ZERO.  */
+    int retval =
+      my_sprintf (result, "%+012Lf %d", 1.75L, 33, 44, 55);
+    ASSERT (streq (result, "+0001.750000 33"));
     ASSERT (retval == strlen (result));
   }
 
@@ -1743,6 +1793,14 @@ test_function (int (*my_sprintf) (char *, const char *, ...))
     ASSERT (retval == strlen (result));
   }
 
+  { /* FLAG_SHOWSIGN with FLAG_ZERO.  */
+    int retval =
+      my_sprintf (result, "%+015e %d", 1.75, 33, 44, 55);
+    ASSERT (streq (result, "+001.750000e+00 33")
+            || streq (result, "+01.750000e+000 33"));
+    ASSERT (retval == strlen (result));
+  }
+
   { /* FLAG_SPACE.  */
     int retval =
       my_sprintf (result, "% e %d", 1.75, 33, 44, 55);
@@ -2099,6 +2157,14 @@ test_function (int (*my_sprintf) (char *, const char *, ...))
     ASSERT (retval == strlen (result));
   }
 
+  { /* FLAG_SHOWSIGN with FLAG_ZERO.  */
+    int retval =
+      my_sprintf (result, "%+015Le %d", 1.75L, 33, 44, 55);
+    ASSERT (streq (result, "+001.750000e+00 33")
+            || streq (result, "+01.750000e+000 33"));
+    ASSERT (retval == strlen (result));
+  }
+
   { /* FLAG_SPACE.  */
     int retval =
       my_sprintf (result, "% Le %d", 1.75L, 33, 44, 55);
@@ -2382,6 +2448,13 @@ test_function (int (*my_sprintf) (char *, const char *, ...))
     int retval =
       my_sprintf (result, "%+g %d", 1.75, 33, 44, 55);
     ASSERT (strcmp (result, "+1.75 33") == 0);
+    ASSERT (retval == strlen (result));
+  }
+
+  { /* FLAG_SHOWSIGN with FLAG_ZERO.  */
+    int retval =
+      my_sprintf (result, "%+010g %d", 1.75, 33, 44, 55);
+    ASSERT (streq (result, "+000001.75 33"));
     ASSERT (retval == strlen (result));
   }
 
@@ -2724,6 +2797,13 @@ test_function (int (*my_sprintf) (char *, const char *, ...))
     int retval =
       my_sprintf (result, "%+Lg %d", 1.75L, 33, 44, 55);
     ASSERT (strcmp (result, "+1.75 33") == 0);
+    ASSERT (retval == strlen (result));
+  }
+
+  { /* FLAG_SHOWSIGN with FLAG_ZERO.  */
+    int retval =
+      my_sprintf (result, "%+010Lg %d", 1.75L, 33, 44, 55);
+    ASSERT (streq (result, "+000001.75 33"));
     ASSERT (retval == strlen (result));
   }
 
