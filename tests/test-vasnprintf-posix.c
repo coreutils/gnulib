@@ -446,6 +446,19 @@ test_function (char * (*my_asnprintf) (char *, size_t *, const char *, ...))
     free (result);
   }
 
+  { /* FLAG_SHOWSIGN with FLAG_ZERO.  */
+    size_t length;
+    char *result =
+      my_asnprintf (NULL, &length, "%+012a %d", 1.75, 33, 44, 55);
+    ASSERT (result != NULL);
+    ASSERT (streq (result, "+0x0001.cp+0 33")
+            || streq (result, "+0x0003.8p-1 33")
+            || streq (result, "+0x000007p-2 33")
+            || streq (result, "+0x00000ep-3 33"));
+    ASSERT (length == strlen (result));
+    free (result);
+  }
+
   { /* FLAG_SPACE.  */
     size_t length;
     char *result =
@@ -887,6 +900,19 @@ test_function (char * (*my_asnprintf) (char *, size_t *, const char *, ...))
     free (result);
   }
 
+  { /* FLAG_SHOWSIGN with FLAG_ZERO.  */
+    size_t length;
+    char *result =
+      my_asnprintf (NULL, &length, "%+012La %d", 1.75L, 33, 44, 55);
+    ASSERT (result != NULL);
+    ASSERT (streq (result, "+0x0001.cp+0 33")
+            || streq (result, "+0x0003.8p-1 33")
+            || streq (result, "+0x000007p-2 33")
+            || streq (result, "+0x00000ep-3 33"));
+    ASSERT (length == strlen (result));
+    free (result);
+  }
+
   { /* FLAG_SPACE.  */
     size_t length;
     char *result =
@@ -961,6 +987,28 @@ test_function (char * (*my_asnprintf) (char *, size_t *, const char *, ...))
     ASSERT (strlen (result) == 50 + 3
             && strisnan (result, strspn (result, " "), strlen (result) - 3, 0)
             && streq (result + strlen (result) - 3, " 33"));
+    ASSERT (length == strlen (result));
+    free (result);
+  }
+
+  /* Test the support of the %d format directive.  */
+
+  { /* FLAG_SHOWSIGN with FLAG_ZERO.  */
+    size_t length;
+    char *result =
+      my_asnprintf (NULL, &length, "%+05d %d", 42, 33, 44, 55);
+    ASSERT (result != NULL);
+    ASSERT (streq (result, "+0042 33"));
+    ASSERT (length == strlen (result));
+    free (result);
+  }
+
+  { /* FLAG_SPACE with FLAG_ZERO.  */
+    size_t length;
+    char *result =
+      my_asnprintf (NULL, &length, "% 05d %d", 42, 33, 44, 55);
+    ASSERT (result != NULL);
+    ASSERT (streq (result, " 0042 33"));
     ASSERT (length == strlen (result));
     free (result);
   }
@@ -1201,6 +1249,16 @@ test_function (char * (*my_asnprintf) (char *, size_t *, const char *, ...))
       my_asnprintf (NULL, &length, "%+f %d", 1.75, 33, 44, 55);
     ASSERT (result != NULL);
     ASSERT (streq (result, "+1.750000 33"));
+    ASSERT (length == strlen (result));
+    free (result);
+  }
+
+  { /* FLAG_SHOWSIGN with FLAG_ZERO.  */
+    size_t length;
+    char *result =
+      my_asnprintf (NULL, &length, "%+012f %d", 1.75, 33, 44, 55);
+    ASSERT (result != NULL);
+    ASSERT (streq (result, "+0001.750000 33"));
     ASSERT (length == strlen (result));
     free (result);
   }
@@ -1617,6 +1675,16 @@ test_function (char * (*my_asnprintf) (char *, size_t *, const char *, ...))
       my_asnprintf (NULL, &length, "%+Lf %d", 1.75L, 33, 44, 55);
     ASSERT (result != NULL);
     ASSERT (streq (result, "+1.750000 33"));
+    ASSERT (length == strlen (result));
+    free (result);
+  }
+
+  { /* FLAG_SHOWSIGN with FLAG_ZERO.  */
+    size_t length;
+    char *result =
+      my_asnprintf (NULL, &length, "%+012Lf %d", 1.75L, 33, 44, 55);
+    ASSERT (result != NULL);
+    ASSERT (streq (result, "+0001.750000 33"));
     ASSERT (length == strlen (result));
     free (result);
   }
@@ -2271,6 +2339,17 @@ test_function (char * (*my_asnprintf) (char *, size_t *, const char *, ...))
     free (result);
   }
 
+  { /* FLAG_SHOWSIGN with FLAG_ZERO.  */
+    size_t length;
+    char *result =
+      my_asnprintf (NULL, &length, "%+015e %d", 1.75, 33, 44, 55);
+    ASSERT (result != NULL);
+    ASSERT (streq (result, "+001.750000e+00 33")
+            || streq (result, "+01.750000e+000 33"));
+    ASSERT (length == strlen (result));
+    free (result);
+  }
+
   { /* FLAG_SPACE.  */
     size_t length;
     char *result =
@@ -2718,6 +2797,17 @@ test_function (char * (*my_asnprintf) (char *, size_t *, const char *, ...))
     free (result);
   }
 
+  { /* FLAG_SHOWSIGN with FLAG_ZERO.  */
+    size_t length;
+    char *result =
+      my_asnprintf (NULL, &length, "%+015Le %d", 1.75L, 33, 44, 55);
+    ASSERT (result != NULL);
+    ASSERT (streq (result, "+001.750000e+00 33")
+            || streq (result, "+01.750000e+000 33"));
+    ASSERT (length == strlen (result));
+    free (result);
+  }
+
   { /* FLAG_SPACE.  */
     size_t length;
     char *result =
@@ -3074,6 +3164,16 @@ test_function (char * (*my_asnprintf) (char *, size_t *, const char *, ...))
       my_asnprintf (NULL, &length, "%+g %d", 1.75, 33, 44, 55);
     ASSERT (result != NULL);
     ASSERT (streq (result, "+1.75 33"));
+    ASSERT (length == strlen (result));
+    free (result);
+  }
+
+  { /* FLAG_SHOWSIGN with FLAG_ZERO.  */
+    size_t length;
+    char *result =
+      my_asnprintf (NULL, &length, "%+010g %d", 1.75, 33, 44, 55);
+    ASSERT (result != NULL);
+    ASSERT (streq (result, "+000001.75 33"));
     ASSERT (length == strlen (result));
     free (result);
   }
@@ -3511,6 +3611,16 @@ test_function (char * (*my_asnprintf) (char *, size_t *, const char *, ...))
       my_asnprintf (NULL, &length, "%+Lg %d", 1.75L, 33, 44, 55);
     ASSERT (result != NULL);
     ASSERT (streq (result, "+1.75 33"));
+    ASSERT (length == strlen (result));
+    free (result);
+  }
+
+  { /* FLAG_SHOWSIGN with FLAG_ZERO.  */
+    size_t length;
+    char *result =
+      my_asnprintf (NULL, &length, "%+010Lg %d", 1.75L, 33, 44, 55);
+    ASSERT (result != NULL);
+    ASSERT (streq (result, "+000001.75 33"));
     ASSERT (length == strlen (result));
     free (result);
   }
