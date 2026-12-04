@@ -7735,7 +7735,10 @@ VASNPRINTF (DCHAR_T *resultbuf, size_t *lengthp,
                               else
 # endif
                                 {
-                                  pad_ptr = (*rp == '-' ? rp + 1 : rp);
+                                  pad_ptr =
+                                    (*rp == '-' || *rp == '+' || *rp == ' '
+                                     ? rp + 1
+                                     : rp);
                                   /* No zero-padding of "inf" and "nan".  */
                                   if ((*pad_ptr >= 'A' && *pad_ptr <= 'Z')
                                       || (*pad_ptr >= 'a' && *pad_ptr <= 'z'))
@@ -7743,18 +7746,18 @@ VASNPRINTF (DCHAR_T *resultbuf, size_t *lengthp,
                                   else
                                     /* Do the zero-padding after the "0x" or
                                        "0b" prefix, not before.  */
-                                    if (p - rp >= 2
-                                        && *rp == '0'
+                                    if (p - pad_ptr >= 2
+                                        && *pad_ptr == '0'
                                         && (((dp->conversion == 'a'
                                               || dp->conversion == 'x')
-                                             && rp[1] == 'x')
+                                             && pad_ptr[1] == 'x')
                                             || ((dp->conversion == 'A'
                                                  || dp->conversion == 'X')
-                                                && rp[1] == 'X')
+                                                && pad_ptr[1] == 'X')
                                             || (dp->conversion == 'b'
-                                                && rp[1] == 'b')
+                                                && pad_ptr[1] == 'b')
                                             || (dp->conversion == 'B'
-                                                && rp[1] == 'B')))
+                                                && pad_ptr[1] == 'B')))
                                       pad_ptr += 2;
                                 }
                               /* The generated string now extends from rp to p,

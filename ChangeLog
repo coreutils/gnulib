@@ -1,5 +1,19 @@
 2026-12-03  Bruno Haible  <bruno@clisp.org>
 
+	vasnwprintf-posix: Fix wrong placement of padding zeroes on musl libc.
+	Reported by Kevin Ushey <kevinushey@gmail.com> in
+	<https://lists.gnu.org/archive/html/bug-gnulib/2026-12/msg00019.html>.
+	* lib/vasnprintf.c (VASNPRINTF): When computing pad_ptr, skip past a '+'
+	or space character.
+	* tests/test-vasnprintf-posix.c (test_function): Add more test cases for
+	FLAG_ZERO.
+	* tests/test-vasprintf-posix.c (test_function): Likewise.
+	* tests/test-snprintf-posix.h (test_function): Likewise.
+	* tests/test-sprintf-posix.h (test_function): Likewise.
+	* tests/test-vasnwprintf-posix.c (test_function): Likewise.
+
+2026-12-03  Bruno Haible  <bruno@clisp.org>
+
 	vasnprintf-posix: Use 3 exponent digits only if the native printf does.
 	Reported by Kevin Ushey <kevinushey@gmail.com> in
 	<https://lists.gnu.org/archive/html/bug-gnulib/2026-12/msg00018.html>.
