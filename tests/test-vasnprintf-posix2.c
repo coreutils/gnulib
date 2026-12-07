@@ -257,6 +257,22 @@ main (int argc, char *argv[])
         }
       free (result);
     }
+    {
+      size_t length;
+      char *result = asnprintf (NULL, &length, "%'+06d", 4);
+      ASSERT (result != NULL);
+      ASSERT (length == 6);
+      ASSERT (streq (result, "+00004"));
+      free (result);
+    }
+    {
+      size_t length;
+      char *result = asnprintf (NULL, &length, "%' 06d", 4);
+      ASSERT (result != NULL);
+      ASSERT (length == 6);
+      ASSERT (streq (result, " 00004"));
+      free (result);
+    }
 
     /* Tests of %f directive with grouping separator.  */
     {
@@ -332,6 +348,22 @@ main (int argc, char *argv[])
           ASSERT (length == 10);
           ASSERT (streq (result, "0000001000"));
         }
+      free (result);
+    }
+    {
+      size_t length;
+      char *result = asnprintf (NULL, &length, "%'+08.2f", 3.141592653589);
+      ASSERT (result != NULL);
+      ASSERT (length == 8);
+      ASSERT (streq (result, "+0003,14"));
+      free (result);
+    }
+    {
+      size_t length;
+      char *result = asnprintf (NULL, &length, "%' 08.2f", 3.141592653589);
+      ASSERT (result != NULL);
+      ASSERT (length == 8);
+      ASSERT (streq (result, " 0003,14"));
       free (result);
     }
 
@@ -449,6 +481,22 @@ main (int argc, char *argv[])
       free (result);
     }
     #endif
+    {
+      size_t length;
+      char *result = asnprintf (NULL, &length, "%'+08.3g", 3.141592653589);
+      ASSERT (result != NULL);
+      ASSERT (length == 8);
+      ASSERT (streq (result, "+0003,14"));
+      free (result);
+    }
+    {
+      size_t length;
+      char *result = asnprintf (NULL, &length, "%' 08.3g", 3.141592653589);
+      ASSERT (result != NULL);
+      ASSERT (length == 8);
+      ASSERT (streq (result, " 0003,14"));
+      free (result);
+    }
   }
 
   return test_exit_status;

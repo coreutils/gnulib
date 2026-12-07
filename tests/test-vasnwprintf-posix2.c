@@ -218,6 +218,22 @@ main (int argc, char *argv[])
               && wcscmp (result + 7, L"000") == 0);
       free (result);
     }
+    {
+      size_t length;
+      wchar_t *result = asnwprintf (NULL, &length, L"%'+06d", 4);
+      ASSERT (result != NULL);
+      ASSERT (length == 6);
+      ASSERT (wcscmp (result, L"+00004") == 0);
+      free (result);
+    }
+    {
+      size_t length;
+      wchar_t *result = asnwprintf (NULL, &length, L"%' 06d", 4);
+      ASSERT (result != NULL);
+      ASSERT (length == 6);
+      ASSERT (wcscmp (result, L" 00004") == 0);
+      free (result);
+    }
 
     /* Tests of %f directive with grouping separator.  */
     {
@@ -266,6 +282,22 @@ main (int argc, char *argv[])
       ASSERT (wmemcmp (result, L"0000001" + separator_len, 7 - separator_len) == 0
               && wmemcmp (result + 7 - separator_len, separator, separator_len) == 0
               && wcscmp (result + 7, L"000") == 0);
+      free (result);
+    }
+    {
+      size_t length;
+      wchar_t *result = asnwprintf (NULL, &length, L"%'+08.2f", 3.141592653589);
+      ASSERT (result != NULL);
+      ASSERT (length == 8);
+      ASSERT (wcscmp (result, L"+0003,14") == 0);
+      free (result);
+    }
+    {
+      size_t length;
+      wchar_t *result = asnwprintf (NULL, &length, L"%' 08.2f", 3.141592653589);
+      ASSERT (result != NULL);
+      ASSERT (length == 8);
+      ASSERT (wcscmp (result, L" 0003,14") == 0);
       free (result);
     }
 
@@ -354,6 +386,22 @@ main (int argc, char *argv[])
       free (result);
     }
     #endif
+    {
+      size_t length;
+      wchar_t *result = asnwprintf (NULL, &length, L"%'+08.3g", 3.141592653589);
+      ASSERT (result != NULL);
+      ASSERT (length == 8);
+      ASSERT (wcscmp (result, L"+0003,14") == 0);
+      free (result);
+    }
+    {
+      size_t length;
+      wchar_t *result = asnwprintf (NULL, &length, L"%' 08.3g", 3.141592653589);
+      ASSERT (result != NULL);
+      ASSERT (length == 8);
+      ASSERT (wcscmp (result, L" 0003,14") == 0);
+      free (result);
+    }
   }
 
   return test_exit_status;
