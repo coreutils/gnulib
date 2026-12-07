@@ -20,6 +20,7 @@
 
 #include "gettext.h"
 
+#include <stdlib.h>
 #include <string.h>
 
 int
@@ -36,6 +37,28 @@ main (void)
   s = pgettext ("menu", "some other text");
   if (!streq (s, "some other text"))
     return 1;
+
+  /* Check the absence of a stack overflow, by using a msgid of length 9 GiB.
+     (The default stack size is 8 MiB on most POSIX platforms, 2 MiB on Cygwin
+     and mingw, and 1 MiB on MSVC.)  */
+  {
+    for (size_t i = 10; i <= 20; i++)
+      {
+        size_t n = 9UL << i;
+
+        char *msgid = malloc (n + 1);
+        if (msgid == NULL)
+          break;
+        memset (msgid, 'a', n);
+        msgid[n] = '\0';
+
+        s = pgettext_expr ("menu", msgid);
+        if (!streq (s, msgid))
+          return 2;
+
+        free (msgid);
+      }
+  }
 
   return 0;
 }
