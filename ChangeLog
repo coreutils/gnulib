@@ -1,5 +1,14 @@
 2026-12-07  Bruno Haible  <bruno@clisp.org>
 
+	gettext-h: Avoid stack overflow in pgettext_expr with huge strings.
+	Discovered by Anthropic's OSS Scanner, as bug ANT-2026-42LLVE5B.
+	* lib/gettext.h (_LIBGETTEXT_HAVE_VARIABLE_SIZE_ARRAYS): Remove macro.
+	(dcpgettext_expr, dcnpgettext_expr): Don't use a VLA.
+	* tests/test-gettext-h.c: Include <stdlib.h>.
+	(main): Check the absence of a stack overflow.
+
+2026-12-07  Bruno Haible  <bruno@clisp.org>
+
 	vasn[w]printf-posix tests: Add more test cases.
 	Reported by Kevin Ushey <kevinushey@gmail.com> in
 	<https://lists.gnu.org/archive/html/bug-gnulib/2026-12/msg00019.html>.
