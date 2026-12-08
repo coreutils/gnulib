@@ -920,10 +920,19 @@ quotearg_n_options (int n, char const *arg, size_t argsize,
 
     if (size <= qsize)
       {
-        sv[n].size = size = qsize + 1;
+        size = qsize + 1;
         if (val != slot0)
-          free (val);
+          {
+            free (val);
+            /* Temporarily clear the slot, in case xcharalloc calls an
+               xalloc_die that (unwisely) calls us.  Although in such
+               a case the program is in danger of infinite recursion,
+               that's better than a double free.  */
+            sv[n].val = NULL;
+            sv[n].size = 0;
+          }
         sv[n].val = val = xcharalloc (size);
+        sv[n].size = size;
         quotearg_buffer_restyled (val, size, arg, argsize, options->style,
                                   flags, options->quote_these_too,
                                   options->left_quote,
