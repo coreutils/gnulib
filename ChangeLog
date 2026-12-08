@@ -1,3 +1,19 @@
+2026-12-08  Bruno Haible  <bruno@clisp.org>
+
+	setlocale: Reject glibc locales with weird character encodings.
+	Discovered by Anthropic's OSS Scanner, as bug ANT-2026-6NCJ14Q1.
+	* m4/setlocale.m4 (gl_FUNC_SETLOCALE): Set and define
+	NEED_SETLOCALE_SANITIZING. Set REPLACE_SETLOCALE to 1 also when
+	NEED_SETLOCALE_SANITIZING is 1.
+	* lib/setlocale.c (setlocale_sanitizing): New macro and function.
+	* modules/setlocale (Depends-on): Consider NEED_SETLOCALE_SANITIZING.
+	* tests/test-setlocale3.c: New file.
+	* modules/setlocale-tests (Files): Add it.
+	(Makefile.am): Arrange to compile and test test-setlocale3.
+	* doc/posix-functions/setlocale.texi: Mention the issues with glibc
+	locales with weird encodings.
+	* doc/posix-functions/newlocale.texi: Likewise.
+
 2026-12-07  Paul Eggert  <eggert@cs.ucla.edu>
 
 	quotearg: beware xalloc_die recursion

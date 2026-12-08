@@ -29,6 +29,28 @@ the global locale affects the @code{LC_CTYPE} category as well.
 On Android < 5.0, which doesn't have locales, the @code{setlocale} function
 always fails.  The replacement, however, supports only the locale names
 @code{"C"} and @code{"POSIX"}.
+@item
+On glibc systems, the @code{setlocale} function accepts locales
+that are not ISO C compliant
+because they have a character encoding that is not ASCII compatible
+(such as @code{EBCDIC-US}, @code{CP1258}, @code{TCVN5712-1},
+@code{SHIFT_JIS}, @code{SHIFT_JISX0213}, or @code{JOHAB}).
+@item
+On glibc systems, the @code{setlocale} function accepts locales
+with a character encoding
+that leads to weird behaviour of the @code{mbrtowc} function
+and incorrect behaviour of the @code{mbrtoc32} function
+(such as
+@c https://sourceware.org/bugzilla/show_bug.cgi?id=30611
+@code{BIG5-HKSCS},
+@code{EUC-JISX0213}, or
+@c https://sourceware.org/bugzilla/show_bug.cgi?id=24563
+@code{TSCII}).
+@item
+On glibc systems, the @code{setlocale} function accepts locales
+with a character encoding
+that leads to weird behaviour of the @code{wcrtomb} function
+(such as @code{CP1255}).
 @end itemize
 
 Portability problems fixed by Gnulib module @code{setlocale} or @code{setlocale-null}:

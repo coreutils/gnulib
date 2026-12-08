@@ -32,4 +32,26 @@ Portability problems not fixed by Gnulib:
 This function is useless because the @code{locale_t} type contains basically
 no information on some platforms:
 OpenBSD 6.3.
+@item
+On glibc systems, this function allows to construct locale objects
+that are not ISO C compliant
+because they have a character encoding that is not ASCII compatible
+(such as @code{EBCDIC-US}, @code{CP1258}, @code{TCVN5712-1},
+@code{SHIFT_JIS}, @code{SHIFT_JISX0213}, or @code{JOHAB}).
+@item
+On glibc systems, this function allows to construct locale objects
+with a character encoding
+that leads to weird behaviour of the @code{mbrtowc_l} function
+and incorrect behaviour of the @code{mbrtoc32_l} function
+(such as
+@c https://sourceware.org/bugzilla/show_bug.cgi?id=30611
+@code{BIG5-HKSCS},
+@code{EUC-JISX0213}, or
+@c https://sourceware.org/bugzilla/show_bug.cgi?id=24563
+@code{TSCII}).
+@item
+On glibc systems, this function allows to construct locale objects
+with a character encoding
+that leads to weird behaviour of the @code{wcrtomb_t} function
+(such as @code{CP1255}).
 @end itemize

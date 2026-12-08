@@ -59,12 +59,124 @@ extern void gl_locale_name_canonicalize (char *name);
 # undef setlocale
 
 /* Which of the replacements to activate?  */
-# if NEED_SETLOCALE_IMPROVED
+# if NEED_SETLOCALE_SANITIZING
+#  define setlocale_sanitizing rpl_setlocale
+# elif NEED_SETLOCALE_IMPROVED
 #  define setlocale_improved rpl_setlocale
 # elif NEED_SETLOCALE_MTSAFE
 #  define setlocale_mtsafe rpl_setlocale
 # else
-#  error "This file should only be compiled if NEED_SETLOCALE_IMPROVED || NEED_SETLOCALE_MTSAFE."
+#  error "This file should only be compiled if NEED_SETLOCALE_SANITIZING || NEED_SETLOCALE_IMPROVED || NEED_SETLOCALE_MTSAFE."
+# endif
+
+# if NEED_SETLOCALE_SANITIZING /* glibc systems */
+
+#  include <wchar.h> /* for mbstate_t, mbrtowc, wcrtomb, mbsinit */
+#  include "setlocale_null.h" /* for SETLOCALE_NULL_ALL_MAX */
+
+/* This is like the original setlocale function, except that it rejects
+     - locales that are not ISO C compliant because they have a character
+       encoding that is not ASCII compatible (such as EBCDIC-US, CP1258,
+       TCVN5712-1, SHIFT_JIS, SHIFT_JISX0213, JOHAB),
+     - locales with a character encoding that leads to weird behaviour of the
+       mbrtowc() function and incorrect behaviour of the mbrtoc32() function
+       (such as BIG5-HKSCS, EUC-JISX0213, or TSCII),
+     - locales with a character encoding that leads to weird behaviour of the
+       wcrtomb() function (such as CP1255).  */
+const char *
+setlocale_sanitizing (int category, const char *locale)
+{
+  /* The only categories we need to intercept are LC_ALL and LC_CTYPE.
+     For the other categories, glibc verifies that the encoding used for
+     that category is consistent with the encoding given for LC_CTYPE.  */
+  if ((category == LC_ALL || category == LC_CTYPE)
+      && locale != NULL
+      && !(strcmp (locale, "C") == 0 || strcmp (locale, "POSIX") == 0))
+    {
+      /* Get the name of the previous locale.  */
+      char old_locale_copy[SETLOCALE_NULL_ALL_MAX];
+      const char *old_locale = setlocale (category, NULL);
+      if (old_locale != NULL)
+        {
+          size_t old_locale_len = strlen (old_locale);
+          if (old_locale_len < SETLOCALE_NULL_ALL_MAX)
+            {
+              memcpy (old_locale_copy, old_locale, old_locale_len);
+              old_locale_copy[old_locale_len] = '\0';
+
+              /* Set the locale.  */
+              const char *result = setlocale (category, locale);
+              if (result != NULL)
+                {
+                  /* Detect unusable locales.
+                     We don't do this by testing nl_langinfo (CODESET), because
+                     there is too much variation w.r.t. encoding names.
+                     Instead, do a few tests with mbrtowc() or wcrtomb().  */
+                  bool reject = false;
+                  /* Detect encodings that are not ASCII compatible.  */
+                  {
+                    mbstate_t state = { 0 };
+                    wchar_t wc = 0xDEADBEEF;
+                    /* Test the input 0x5C.
+                       No need to test also the input 0x7E (redundant).  */
+                    size_t ret = mbrtowc (&wc, "\134", 1, &state);
+                    reject |= (ret == 1 && wc != 0x005C);
+                  }
+                  /* Detect encodings where a single multibyte sequence
+                     corresponds to a sequence of two or more Unicode
+                     characters.  */
+                  { /* Detect BIG5-HKSCS.
+                       0x88 0x62 corresponds to U+00CA U+0304.
+                       See <https://sourceware.org/bugzilla/show_bug.cgi?id=30611>.  */
+                    mbstate_t state = { 0 };
+                    wchar_t wc = 0xDEADBEEF;
+                    size_t ret = mbrtowc (&wc, "\210\142", 2, &state);
+                    reject |= (ret == 2 && !mbsinit (&state));
+                  }
+                  { /* Detect EUC-JISX0213.
+                       0xA4 0xF7 corresponds to U+304B U+309A.  */
+                    mbstate_t state = { 0 };
+                    wchar_t wc = 0xDEADBEEF;
+                    size_t ret = mbrtowc (&wc, "\244\367", 2, &state);
+                    reject |= (ret == 2 && !mbsinit (&state));
+                  }
+                  { /* Detect TSCII.
+                       0x82 corresponds to U+0BB8 U+0BCD U+0BB0 U+0BC0.  */
+                    mbstate_t state = { 0 };
+                    wchar_t wc = 0xDEADBEEF;
+                    size_t ret = mbrtowc (&wc, "\202", 1, &state);
+                    reject |= (ret == 1 && !mbsinit (&state));
+                  }
+                  /* Detect encodings where some multibyte sequence corresponds
+                     to a Unicode character and some multibyte sequence that
+                     continues it makes it map to a different Unicode character.  */
+                  { /* Detect CP1255.
+                       0xF9 0xCC      corresponds to U+FB49 HEBREW LETTER SHIN WITH DAGESH.
+                                 0xD1 corresponds to U+05C1 HEBREW POINT SHIN DOT.
+                       0xF9 0xCC 0xD1 corresponds to U+FB2C HEBREW LETTER SHIN WITH DAGESH AND SHIN DOT.  */
+                    mbstate_t state1 = { 0 };
+                    mbstate_t state2 = { 0 };
+                    char out1[6];
+                    char out2[6];
+                    size_t ret1 = wcrtomb (out1, 0xFB49, &state1);
+                    size_t ret2 = wcrtomb (out2, 0xFB2C, &state2);
+                    reject |= (ret1 == 2 && ret2 == 3 && memcmp (out1, out2, 2) == 0);
+                  }
+
+                  if (reject)
+                    {
+                      /* Restore the old locale, and report failure.  */
+                      setlocale (category, old_locale_copy);
+                      return NULL;
+                    }
+                }
+              return result;
+            }
+        }
+    }
+  return setlocale (category, locale);
+}
+
 # endif
 
 /* Like setlocale, but guaranteed to be thread-safe if LOCALE == NULL.  */

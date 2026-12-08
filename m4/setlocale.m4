@@ -1,5 +1,5 @@
 # setlocale.m4
-# serial 11
+# serial 12
 dnl Copyright (C) 2011-2026 Free Software Foundation, Inc.
 dnl This file is free software; the Free Software Foundation
 dnl gives unlimited permission to copy and/or distribute it,
@@ -32,6 +32,15 @@ AC_DEFUN([gl_FUNC_SETLOCALE],
   AC_DEFINE_UNQUOTED([NEED_SETLOCALE_IMPROVED], [$NEED_SETLOCALE_IMPROVED],
     [Define to 1 to enable general improvements of setlocale.])
 
+  dnl Test whether we need a setlocale functions that rejects weird character
+  dnl encodings.
+  NEED_SETLOCALE_SANITIZING=0
+  case "$host_os" in
+    *-gnu* | gnu*) NEED_SETLOCALE_SANITIZING=1 ;;
+  esac
+  AC_DEFINE_UNQUOTED([NEED_SETLOCALE_SANITIZING], [$NEED_SETLOCALE_SANITIZING],
+    [Define to 1 to enable sanitizing behaviour of setlocale.])
+
   dnl Test whether we need a thread-safe setlocale(category,NULL).
   NEED_SETLOCALE_MTSAFE=0
   if test $SETLOCALE_NULL_ALL_MTSAFE = 0 || test $SETLOCALE_NULL_ONE_MTSAFE = 0; then
@@ -40,7 +49,9 @@ AC_DEFUN([gl_FUNC_SETLOCALE],
   AC_DEFINE_UNQUOTED([NEED_SETLOCALE_MTSAFE], [$NEED_SETLOCALE_MTSAFE],
     [Define to 1 to enable a thread safety fix of setlocale.])
 
-  if test $NEED_SETLOCALE_IMPROVED = 1 || test $NEED_SETLOCALE_MTSAFE = 1; then
+  if test $NEED_SETLOCALE_IMPROVED = 1 \
+     || test $NEED_SETLOCALE_SANITIZING = 1 \
+     || test $NEED_SETLOCALE_MTSAFE = 1; then
     REPLACE_SETLOCALE=1
   fi
 
