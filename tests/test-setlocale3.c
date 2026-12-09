@@ -44,7 +44,13 @@ main ()
   ret = setlocale (LC_ALL, "en_US.EBCDIC-US");
   ASSERT (ret == NULL);
   ret = setlocale (LC_ALL, "vi_VN.CP1258");
+  /* Cygwin has a working vi_VN.CP1258 locale.  It has a 1:1 character mapping.
+     Its wchar_t values are Unicode characters.  For byte sequences such as
+     0x41 0xD2 it produces decomposed Unicode character sequences; this
+     shouldn't be a problem in practice.  */
+#if !defined __CYGWIN__
   ASSERT (ret == NULL);
+#endif
   ret = setlocale (LC_ALL, "vi_VN.TCVN5712-1");
   ASSERT (ret == NULL);
   ret = setlocale (LC_ALL, "ja_JP.SHIFT_JIS");
