@@ -1,3 +1,12 @@
+2026-12-09  Bruno Haible  <bruno@clisp.org>
+
+	tzsanitize: Fix possible compilation error on native Windows.
+	Reported by Rik <rik@octave.org>
+	via Dmitri A. Sergatskov <dasergatskov@gmail.com> in
+	<https://lists.gnu.org/archive/html/bug-gnulib/2026-12/msg00041.html>.
+	* lib/tzsanitize.c (GetEnvironmentVariable, SetEnvironmentVariable):
+	Define as macros.
+
 2026-12-08  Bruno Haible  <bruno@clisp.org>
 
 	setlocale: Reject glibc locales with weird character encodings.
