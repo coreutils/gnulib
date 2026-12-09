@@ -160,7 +160,8 @@ setlocale_sanitizing (int category, const char *locale)
                     char out2[6];
                     size_t ret1 = wcrtomb (out1, 0xFB49, &state1);
                     size_t ret2 = wcrtomb (out2, 0xFB2C, &state2);
-                    reject |= (ret1 == 2 && ret2 == 3 && memcmp (out1, out2, 2) == 0);
+                    reject |= (ret1 == 0 || ret2 == 0) /* for glibc < 2.36 */
+                              || (ret1 == 2 && ret2 == 3 && memcmp (out1, out2, 2) == 0) /* for glibc >= 2.36 */;
                   }
 
                   if (reject)

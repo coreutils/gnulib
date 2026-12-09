@@ -1,5 +1,12 @@
 2026-12-09  Bruno Haible  <bruno@clisp.org>
 
+	setlocale: Make last change work with older glibc versions as well.
+	Reported by Pádraig Brady.
+	* lib/setlocale.c (setlocale_sanitizing): Update CP1255 test for
+	glibc < 2.36.
+	* tests/test-setlocale3.c (main): Disable a failing assertion on
+	glibc < 2.12.
+
 	setlocale tests: Avoid a test failure on NetBSD.
 	* tests/test-setlocale3.c (main): Disable a failing assertion on NetBSD.
 

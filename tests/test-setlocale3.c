@@ -63,9 +63,10 @@ main ()
   /* Check encodings where a single multibyte sequence corresponds to a sequence
      of two or more Unicode characters.  */
   ret = setlocale (LC_ALL, "zh_HK.BIG5-HKSCS");
-  /* NetBSD has a working zh_HK.BIG5-HKSCS locale.  Its wchar_t values are not
+  /* Old glibc versions, like glibc 2.5, implemented BIG5-HKSCS as BIG5.
+     NetBSD has a working zh_HK.BIG5-HKSCS locale.  Its wchar_t values are not
      Unicode characters.  */
-#if !defined __NetBSD__
+#if !((__GLIBC__ == 2 && __GLIBC_MINOR__ < 12) || defined __NetBSD__)
   ASSERT (ret == NULL);
 #endif
   ret = setlocale (LC_ALL, "ja_JP.EUC-JISX0213");
