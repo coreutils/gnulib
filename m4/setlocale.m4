@@ -1,5 +1,5 @@
 # setlocale.m4
-# serial 12
+# serial 13
 dnl Copyright (C) 2011-2026 Free Software Foundation, Inc.
 dnl This file is free software; the Free Software Foundation
 dnl gives unlimited permission to copy and/or distribute it,
@@ -32,11 +32,12 @@ AC_DEFUN([gl_FUNC_SETLOCALE],
   AC_DEFINE_UNQUOTED([NEED_SETLOCALE_IMPROVED], [$NEED_SETLOCALE_IMPROVED],
     [Define to 1 to enable general improvements of setlocale.])
 
-  dnl Test whether we need a setlocale functions that rejects weird character
-  dnl encodings.
+  dnl Test whether we need a setlocale functions that rejects weird or
+  dnl unsupported character encodings.
   NEED_SETLOCALE_SANITIZING=0
   case "$host_os" in
-    *-gnu* | gnu*) NEED_SETLOCALE_SANITIZING=1 ;;
+    *-gnu* | gnu*)      NEED_SETLOCALE_SANITIZING=1 ;;
+    *-musl* | midipix*) NEED_SETLOCALE_SANITIZING=1 ;;
   esac
   AC_DEFINE_UNQUOTED([NEED_SETLOCALE_SANITIZING], [$NEED_SETLOCALE_SANITIZING],
     [Define to 1 to enable sanitizing behaviour of setlocale.])
@@ -71,6 +72,7 @@ AC_DEFUN([gl_FUNC_SETLOCALE],
 # Prerequisites of lib/setlocale.c.
 AC_DEFUN([gl_PREREQ_SETLOCALE],
 [
+  gl_MUSL_LIBC
   dnl No need to check for CFLocaleCopyPreferredLanguages and
   dnl CFPreferencesCopyAppValue because lib/setlocale.c is not used on Mac OS X.
   dnl (The Mac OS X specific code is only used in libintl.)

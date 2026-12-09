@@ -54,4 +54,8 @@ On glibc systems, this function allows to construct locale objects
 with a character encoding
 that leads to weird behaviour of the @code{wcrtomb_t} function
 (such as @code{CP1255}).
+@item
+On musl libc systems, this function
+accepts locale names with an encoding different from UTF-8
+and constructs an UTF-8 locale instead.
 @end itemize

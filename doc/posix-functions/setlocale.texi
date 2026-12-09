@@ -51,6 +51,10 @@ On glibc systems, the @code{setlocale} function accepts locales
 with a character encoding
 that leads to weird behaviour of the @code{wcrtomb} function
 (such as @code{CP1255}).
+@item
+On musl libc systems, the @code{setlocale} function
+accepts locale names with an encoding different from UTF-8
+and installs an UTF-8 locale instead.
 @end itemize
 
 Portability problems fixed by Gnulib module @code{setlocale} or @code{setlocale-null}:

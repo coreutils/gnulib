@@ -59,20 +59,22 @@ extern void gl_locale_name_canonicalize (char *name);
 # undef setlocale
 
 /* Which of the replacements to activate?  */
-# if NEED_SETLOCALE_SANITIZING
-#  define setlocale_sanitizing rpl_setlocale
-# elif NEED_SETLOCALE_IMPROVED
+# if NEED_SETLOCALE_IMPROVED
 #  define setlocale_improved rpl_setlocale
 # elif NEED_SETLOCALE_MTSAFE
 #  define setlocale_mtsafe rpl_setlocale
+# elif NEED_SETLOCALE_SANITIZING
+#  define setlocale_sanitizing rpl_setlocale
 # else
-#  error "This file should only be compiled if NEED_SETLOCALE_SANITIZING || NEED_SETLOCALE_IMPROVED || NEED_SETLOCALE_MTSAFE."
+#  error "This file should only be compiled if NEED_SETLOCALE_IMPROVED || NEED_SETLOCALE_MTSAFE || NEED_SETLOCALE_SANITIZING."
 # endif
 
-# if NEED_SETLOCALE_SANITIZING /* glibc systems */
+# if NEED_SETLOCALE_SANITIZING
 
-#  include <wchar.h> /* for mbstate_t, mbrtowc, wcrtomb, mbsinit */
-#  include "setlocale_null.h" /* for SETLOCALE_NULL_ALL_MAX */
+#  if __GLIBC__ >= 2 /* glibc systems */
+
+#   include <wchar.h> /* for mbstate_t, mbrtowc, wcrtomb, mbsinit */
+#   include "setlocale_null.h" /* for SETLOCALE_NULL_ALL_MAX */
 
 /* This is like the original setlocale function, except that it rejects
      - locales that are not ISO C compliant because they have a character
@@ -178,6 +180,39 @@ setlocale_sanitizing (int category, const char *locale)
   return setlocale (category, locale);
 }
 
+#  endif
+
+#  if MUSL_LIBC
+
+#   if NEED_SETLOCALE_IMPROVED || NEED_SETLOCALE_MTSAFE
+static
+#   endif
+const char *
+setlocale_sanitizing (int category, const char *locale)
+{
+  /* musl libc does not support locales with a character encoding other than
+     UTF-8.  So, let such requests fail.  */
+  if (locale != NULL)
+    {
+      const char *dot = strchr (locale, '.');
+      if (dot != NULL)
+        {
+          const char *encoding = dot + 1;
+          if (!(strcasecmp (encoding, "UTF-8") == 0
+                || strcasecmp (encoding, "UTF8") == 0))
+            /* Reject the request.  */
+            return NULL;
+        }
+    }
+  return setlocale (category, locale);
+}
+
+#  endif
+
+# else
+
+#  define setlocale_sanitizing setlocale
+
 # endif
 
 /* Like setlocale, but guaranteed to be thread-safe if LOCALE == NULL.  */
@@ -192,7 +227,7 @@ setlocale_mtsafe (int category, const char *locale)
   if (locale == NULL)
     return setlocale_null (category);
   else
-    return setlocale (category, locale);
+    return setlocale_sanitizing (category, locale);
 }
 # else /* !NEED_SETLOCALE_MTSAFE */
 

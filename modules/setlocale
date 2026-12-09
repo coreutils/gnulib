@@ -4,6 +4,7 @@ setlocale() function: set the current locale.
 Files:
 lib/setlocale.c
 m4/setlocale.m4
+m4/musl.m4
 
 Depends-on:
 locale-h

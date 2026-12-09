@@ -1,5 +1,16 @@
 2026-12-09  Bruno Haible  <bruno@clisp.org>
 
+	setlocale: Fix a test failure on musl libc.
+	* m4/setlocale.m4 (gl_FUNC_SETLOCALE): Set and define
+	NEED_SETLOCALE_SANITIZING also on musl libc.
+	(gl_PREREQ_SETLOCALE): Invoke gl_MUSL_LIBC.
+	* lib/setlocale.c [NEED_SETLOCALE_SANITIZING] (setlocale_sanitizing):
+	New function for musl libc.
+	(setlocale_mtsafe): Use setlocale_sanitizing.
+	* modules/setlocale (Files): Add m4/musl.m4.
+	* doc/posix-functions/setlocale.texi: Mention the musl libc bug.
+	* doc/posix-functions/newlocale.texi: Likewise.
+
 	setlocale: Make last change work with older glibc versions as well.
 	Reported by Pádraig Brady.
 	* lib/setlocale.c (setlocale_sanitizing): Update CP1255 test for
