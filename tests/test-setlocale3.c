@@ -63,7 +63,11 @@ main ()
   /* Check encodings where a single multibyte sequence corresponds to a sequence
      of two or more Unicode characters.  */
   ret = setlocale (LC_ALL, "zh_HK.BIG5-HKSCS");
+  /* NetBSD has a working zh_HK.BIG5-HKSCS locale.  Its wchar_t values are not
+     Unicode characters.  */
+#if !defined __NetBSD__
   ASSERT (ret == NULL);
+#endif
   ret = setlocale (LC_ALL, "ja_JP.EUC-JISX0213");
   ASSERT (ret == NULL);
   ret = setlocale (LC_ALL, "ta_IN.TSCII");

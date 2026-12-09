@@ -1,5 +1,8 @@
 2026-12-09  Bruno Haible  <bruno@clisp.org>
 
+	setlocale tests: Avoid a test failure on NetBSD.
+	* tests/test-setlocale3.c (main): Disable a failing assertion on NetBSD.
+
 	setlocale tests: Avoid a test failure on Cygwin.
 	* tests/test-setlocale3.c (main): Disable a failing assertion on Cygwin.
 
