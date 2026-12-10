@@ -1,3 +1,9 @@
+2026-12-10  Bruno Haible  <bruno@clisp.org>
+
+	localcharset: Improve support for new locales supported by Windows UCRT.
+	* lib/localcharset.c (locale_charset) [WINDOWS_NATIVE]: For locale names
+	without a dot, try GetLocaleInfoEx before falling back on GetACP.
+
 2026-12-09  Bruno Haible  <bruno@clisp.org>
 
 	tzsanitize: Fix possible compilation error on native Windows.
