@@ -1,3 +1,9 @@
+2026-12-10  NIIBE Yutaka  <gniibe@fsij.org>
+
+	threadlib: Remove -lpthread link option on GNU/Hurd with glibc >= 2.43.
+	* m4/threadlib.m4 (gl_PTHREADLIB_BODY): Set gl_pthread_in_glibc to yes
+	on GNU/Hurd with glibc >= 2.43.
+
 2026-12-09  Bruno Haible  <bruno@clisp.org>
 
 	setlocale: Fix a test failure on musl libc.

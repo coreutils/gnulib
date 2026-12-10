@@ -1,5 +1,5 @@
 # threadlib.m4
-# serial 49
+# serial 50
 dnl Copyright (C) 2005-2026 Free Software Foundation, Inc.
 dnl This file is free software; the Free Software Foundation
 dnl gives unlimited permission to copy and/or distribute it,
@@ -210,8 +210,8 @@ AC_DEFUN([gl_PTHREADLIB_BODY],
       echo "$as_me:__oline__: LIBPTHREAD=$LIBPTHREAD" >&AS_MESSAGE_LOG_FD
 
       gl_pthread_in_glibc=no
-      # On Linux with glibc >= 2.34, libc contains the fully functional
-      # pthread functions.
+      # On Linux with glibc >= 2.34, and on Hurd with glibc >= 2.43, libc
+      # contains the fully functional pthread functions.
       AS_CASE([$host_os],
         [linux*],
          [
@@ -219,6 +219,19 @@ AC_DEFUN([gl_PTHREADLIB_BODY],
             [#include <features.h>
              #ifdef __GNU_LIBRARY__
               #if (__GLIBC__ == 2 && __GLIBC_MINOR__ >= 34) || (__GLIBC__ > 2)
+               Lucky user
+              #endif
+             #endif
+            ],
+            [gl_pthread_in_glibc=yes],
+            [])
+         ],
+        [gnu*],
+         [
+          AC_EGREP_CPP([Lucky user],
+            [#include <features.h>
+             #ifdef __GNU_LIBRARY__
+              #if (__GLIBC__ == 2 && __GLIBC_MINOR__ >= 43) || (__GLIBC__ > 2)
                Lucky user
               #endif
              #endif
