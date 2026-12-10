@@ -889,14 +889,30 @@ locale_charset (void)
     sprintf (buf, "CP%s", pdot + 1);
   else
     {
-      /* The Windows API has a function returning the locale's codepage as a
-         number: GetACP().
-         When the output goes to a console window, it needs to be provided in
-         GetOEMCP() encoding if the console is using a raster font, or in
-         GetConsoleOutputCP() encoding if it is using a TrueType font.
-         But in GUI programs and for output sent to files and pipes, GetACP()
-         encoding is the best bet.  */
-      sprintf (buf, "CP%u", GetACP ());
+#  if defined _UCRT && (_WIN32_WINNT >= _WIN32_WINNT_VISTA)
+      /* The Windows UCRT library supports locale names of the form "ll_CC" or
+         "ll-CC".  For such locales, current_locale does not contain a dot,
+         and there is no public API that returns the code page of the current
+         either.  Use the function GetLocaleInfoEx to get the information.
+         <https://learn.microsoft.com/en-us/windows/win32/api/winnls/nf-winnls-getlocaleinfoex>
+         <https://learn.microsoft.com/en-us/windows/win32/intl/locale-idefault-constants>  */
+      wchar_t wbuf[10 + 1];
+      if (GetLocaleInfoEx (_wsetlocale (LC_CTYPE, NULL),
+                           LOCALE_IDEFAULTANSICODEPAGE,
+                           wbuf, sizeof (wbuf) / sizeof (wchar_t)))
+        sprintf (buf, "CP%ls", wbuf);
+      else
+#  endif
+        {
+          /* The Windows API has a function returning the locale's codepage as a
+             number: GetACP().
+             When the output goes to a console window, it needs to be provided
+             in GetOEMCP() encoding if the console is using a raster font, or in
+             GetConsoleOutputCP() encoding if it is using a TrueType font.
+             But in GUI programs and for output sent to files and pipes,
+             GetACP() encoding is the best bet.  */
+          sprintf (buf, "CP%u", GetACP ());
+        }
     }
   /* For a locale name such as "French_France.65001", in Windows 10,
      setlocale now returns "French_France.utf8" instead, or in the UTF-8
