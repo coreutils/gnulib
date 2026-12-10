@@ -114,6 +114,9 @@ setlocale_sanitizing (int category, const char *locale)
                      We don't do this by testing nl_langinfo (CODESET), because
                      there is too much variation w.r.t. encoding names.
                      Instead, do a few tests with mbrtowc() or wcrtomb().  */
+                  /* mbrtowc() and wcrtomb() obey the per-thread locale, if set.
+                     Therefore, temporarily unset the per-thread locale.  */
+                  locale_t saved_locale = uselocale (LC_GLOBAL_LOCALE);
                   bool reject = false;
                   /* Detect encodings that are not ASCII compatible.  */
                   {
@@ -165,6 +168,7 @@ setlocale_sanitizing (int category, const char *locale)
                     reject |= (ret1 == 0 || ret2 == 0) /* for glibc < 2.36 */
                               || (ret1 == 2 && ret2 == 3 && memcmp (out1, out2, 2) == 0) /* for glibc >= 2.36 */;
                   }
+                  uselocale (saved_locale);
 
                   if (reject)
                     {
