@@ -872,17 +872,28 @@ setlocale_unixlike (int category, const char *locale)
        */
       if (!streq (llCC_buf, locale))
         {
-          if (is_utf8)
+#   ifdef _UCRT
+          /* The UCRT library's setlocale() function supports locale names
+             of the form "ll_CC".  But these locale names may cause trouble in
+             the gnulib modules 'localcharset' and 'localename'.  Therefore,
+             avoid setting them.  Instead, convert such locale names to the form
+             "Language_Country"; setlocale() then adds the code page, producing
+             "Language_Country.codepage".  */
+          if (strlen (llCC_buf) > 3 + 1 + 3)
+#   endif
             {
-              char buf[64+6];
-              strcpy (buf, llCC_buf);
-              strcat (buf, ".65001");
-              result = setlocale (category, buf);
+              if (is_utf8)
+                {
+                  char buf[64+6];
+                  strcpy (buf, llCC_buf);
+                  strcat (buf, ".65001");
+                  result = setlocale (category, buf);
+                }
+              else
+                result = setlocale (category, llCC_buf);
+              if (result != NULL)
+                return result;
             }
-          else
-            result = setlocale (category, llCC_buf);
-          if (result != NULL)
-            return result;
         }
       /* Look it up in language_table.  */
       {
