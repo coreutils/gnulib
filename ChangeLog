@@ -1,5 +1,11 @@
 2026-12-10  Bruno Haible  <bruno@clisp.org>
 
+	setlocale: Beware of new locales supported by Windows UCRT.
+	* lib/setlocale.c (setlocale_unixlike) [UCRT]: Avoid setting a locale
+	name of the form "ll_CC".
+
+2026-12-10  Bruno Haible  <bruno@clisp.org>
+
 	localcharset: Improve support for new locales supported by Windows UCRT.
 	* lib/localcharset.c (locale_charset) [WINDOWS_NATIVE]: For locale names
 	without a dot, try GetLocaleInfoEx before falling back on GetACP.
