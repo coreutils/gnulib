@@ -1,5 +1,14 @@
 2026-12-10  Bruno Haible  <bruno@clisp.org>
 
+	setlocale: Fix a test failure on native Windows.
+	* lib/setlocale.c (codesets_disagree): New function.
+	(setlocale_improved) [_WIN32]: Before reporting success, test whether
+	the actual codeset of the new locale matches the desired one.
+	* tests/test-setlocale3.c (main): Disable a failing assertion on native
+	Windows.
+
+2026-12-10  Bruno Haible  <bruno@clisp.org>
+
 	setlocale: Beware of new locales supported by Windows UCRT.
 	* lib/setlocale.c (setlocale_unixlike) [UCRT]: Avoid setting a locale
 	name of the form "ll_CC".

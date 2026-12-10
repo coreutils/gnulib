@@ -47,8 +47,9 @@ main ()
   /* Cygwin has a working vi_VN.CP1258 locale.  It has a 1:1 character mapping.
      Its wchar_t values are Unicode characters.  For byte sequences such as
      0x41 0xD2 it produces decomposed Unicode character sequences; this
-     shouldn't be a problem in practice.  */
-#if !defined __CYGWIN__
+     shouldn't be a problem in practice.
+     Similarly, native Windows has a working Vietnamese_Vietnam.1258 locale.  */
+#if !(defined __CYGWIN__ || (defined _WIN32 && !defined __CYGWIN))
   ASSERT (ret == NULL);
 #endif
   ret = setlocale (LC_ALL, "vi_VN.TCVN5712-1");
