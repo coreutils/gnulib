@@ -9,6 +9,7 @@ tests/macros.h
 
 Depends-on:
 c99
+wchar-h
 stdint-h
 float-h
 nan
@@ -25,4 +26,4 @@ AC_DEFINE([CHECK_SNPRINTF_POSIX], 1,
 Makefile.am:
 TESTS += test-snprintf-posix test-snprintf
 check_PROGRAMS += test-snprintf-posix test-snprintf
-
+test_snprintf_LDADD = $(LDADD) $(SETLOCALE_LIB)

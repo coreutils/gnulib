@@ -23,9 +23,17 @@
 #include "signature.h"
 SIGNATURE_CHECK (snprintf, int, (char *, size_t, char const *, ...));
 
+#include <locale.h>
 #include <string.h>
+#include <wchar.h>
 
 #include "macros.h"
+
+#if defined _WIN32 && !defined __CYGWIN__
+# define LOCALE1 "English_United States.1252"
+#else
+# define LOCALE1 "en_US.UTF-8"
+#endif
 
 int
 main ()
@@ -66,6 +74,61 @@ main ()
     ASSERT (streq (result, "55 33"));
     ASSERT (retval == strlen (result));
   }
+
+  /* Tell GCC not to warn here.  */
+#if (defined __clang__ ? __clang_major__ >= 18 : __GNUC__ >= 7)
+# pragma GCC diagnostic ignored "-Wformat-truncation"
+#endif
+
+  /* Check that in case of failure, the output buffer is NUL-terminated.
+     This is not required by ISO C nor by POSIX, but is common behaviour across
+     all platforms except, in some cases, native Windows with MSVCRT.
+     This property is useful for applications that (mistakenly) don't check
+     the return value of snprintf() and take the contents of the output buffer
+     anyway.  */
+  const wchar_t invalid[2] = { 0x8FFFFFFE, 0 };
+  {
+    char result[20+1] = "xxxxxxxxxxxxxxxxxxxx";
+    retval = snprintf (result, 20, "xyz%50ls", invalid);
+    ASSERT (retval == -1);
+    ASSERT (strlen (result) < 20);
+  }
+  {
+    char result[20+1] = "xxxxxxxxxxxxxxxxxxxx";
+    retval = snprintf (result, 20, "xyz%50d%50ls", 42, invalid);
+    ASSERT (retval == -1);
+    ASSERT (strlen (result) < 20);
+  }
+  {
+    char result[20+1] = "xxxxxxxxxxxxxxxxxxxx";
+    retval = snprintf (result, 20, "xyz%50ls%50d", invalid, 42);
+    ASSERT (retval == -1);
+    ASSERT (strlen (result) < 20);
+  }
+#if !(defined __sun || defined __CYGWIN__)
+  /* Likewise in a locale other than the "C" locale.  */
+  if (setlocale (LC_ALL, LOCALE1) != NULL)
+    {
+      {
+        char result[20+1] = "xxxxxxxxxxxxxxxxxxxx";
+        retval = snprintf (result, 20, "xyz%50ls", invalid);
+        ASSERT (retval == -1);
+        ASSERT (strlen (result) < 20);
+      }
+      {
+        char result[20+1] = "xxxxxxxxxxxxxxxxxxxx";
+        retval = snprintf (result, 20, "xyz%50d%50ls", 42, invalid);
+        ASSERT (retval == -1);
+        ASSERT (strlen (result) < 20);
+      }
+      {
+        char result[20+1] = "xxxxxxxxxxxxxxxxxxxx";
+        retval = snprintf (result, 20, "xyz%50ls%50d", invalid, 42);
+        ASSERT (retval == -1);
+        ASSERT (strlen (result) < 20);
+      }
+    }
+#endif
 
   return test_exit_status;
 }

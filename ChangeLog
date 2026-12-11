@@ -1,5 +1,20 @@
 2026-12-11  Bruno Haible  <bruno@clisp.org>
 
+	vasnprintf*, [v]snprintf*: NUL-terminate the buffer upon failure.
+	Discovered by Anthropic's OSS Scanner, as bug ANT-2026-UGFV95DD.
+	* lib/vasnprintf.c (VASNPRINTF): Upon failure, NUL-terminate the partial
+	result in the supplied buffer.
+	* tests/test-snprintf.c: Include <locale.h>, <wchar.h>.
+	(LOCALE1): New macro.
+	(main): Check that in case of failure, the output buffer is
+	NUL-terminated.
+	* modules/snprintf-tests (Depends-on): Add wchar-h.
+	(Makefile.am): Link test-snprintf with $(SETLOCALE_LIB).
+	* modules/snprintf-posix-tests (Depends-on): Add wchar-h.
+	(Makefile.am): Link test-snprintf with $(SETLOCALE_LIB).
+
+2026-12-11  Bruno Haible  <bruno@clisp.org>
+
 	setlocale: Improve last change.
 	* lib/setlocale.c (setlocale_improved): Recognize canonical names for
 	CP936 and CP1361.

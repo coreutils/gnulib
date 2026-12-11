@@ -2516,7 +2516,7 @@ VASNPRINTF (DCHAR_T *resultbuf, size_t *lengthp,
 
   if (PRINTF_PARSE (format, &d, &a) < 0)
     /* errno is already set.  */
-    return NULL;
+    goto fail_2_with_errno;
 
   /* Frees the memory allocated by this function.  Preserves errno.  */
 #define CLEANUP() \
@@ -7884,6 +7884,16 @@ VASNPRINTF (DCHAR_T *resultbuf, size_t *lengthp,
 #endif
 
   fail_with_errno:
+    /* For sloppy callers: Move a truncated partial result back into
+       resultbuf and NUL-terminate it.  */
+    if (resultbuf != NULL && *lengthp > 0)
+      {
+        if (length >= *lengthp)
+          length = *lengthp - 1;
+        if (result != resultbuf)
+          memcpy (resultbuf, result, length);
+        *(resultbuf + length) = 0;
+      }
     if (result != resultbuf)
       free (result);
     if (buf_malloced != NULL)
@@ -7902,6 +7912,10 @@ VASNPRINTF (DCHAR_T *resultbuf, size_t *lengthp,
 
  fail_1_with_errno:
   CLEANUP ();
+ fail_2_with_errno:
+  /* For sloppy callers: NUL-terminate the result.  */
+  if (resultbuf != NULL && *lengthp > 0)
+    *resultbuf = 0;
   return NULL;
 }
 

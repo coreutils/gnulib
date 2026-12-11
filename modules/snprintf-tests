@@ -4,6 +4,7 @@ tests/signature.h
 tests/macros.h
 
 Depends-on:
+wchar-h
 streq
 memeq
 
@@ -12,4 +13,4 @@ configure.ac:
 Makefile.am:
 TESTS += test-snprintf
 check_PROGRAMS += test-snprintf
-
+test_snprintf_LDADD = $(LDADD) $(SETLOCALE_LIB)
