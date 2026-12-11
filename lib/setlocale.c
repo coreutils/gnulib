@@ -1077,6 +1077,16 @@ codesets_disagree (const char *actual_locale, const char *desired_locale)
       if (desired_codeset_len == 5 && memcmp (desired_codeset, "UTF-8", 5) == 0)
         return false;
     }
+  else if (streq (actual_codeset, "936"))
+    {
+      if (desired_codeset_len == 3 && memcmp (desired_codeset, "GBK", 3) == 0)
+        return false;
+    }
+  else if (streq (actual_codeset, "1361"))
+    {
+      if (desired_codeset_len == 5 && memcmp (desired_codeset, "JOHAB", 5) == 0)
+        return false;
+    }
   return true;
 }
 
