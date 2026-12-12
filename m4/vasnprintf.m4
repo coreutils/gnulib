@@ -1,5 +1,5 @@
 # vasnprintf.m4
-# serial 57
+# serial 58
 dnl Copyright (C) 2002-2004, 2006-2026 Free Software Foundation, Inc.
 dnl This file is free software; the Free Software Foundation
 dnl gives unlimited permission to copy and/or distribute it,
@@ -460,6 +460,21 @@ AC_DEFUN([gl_PREREQ_VASNPRINTF_PRECISION],
   esac
 ])
 
+# Extra prerequisites of lib/vasnprintf.c for supporting large widths.
+AC_DEFUN([gl_PREREQ_VASNPRINTF_WIDTH],
+[
+  AC_REQUIRE([gl_PRINTF_WIDTH])
+  case "$gl_cv_func_printf_width" in
+    *yes)
+      ;;
+    *)
+      AC_DEFINE([NEED_PRINTF_UNBOUNDED_WIDTH], [1],
+        [Define if the vasnprintf implementation needs special code for
+         supporting large widths without arbitrary bounds.])
+      ;;
+  esac
+])
+
 # Extra prerequisites of lib/vasnprintf.c for surviving out-of-memory
 # conditions.
 AC_DEFUN([gl_PREREQ_VASNPRINTF_ENOMEM],
@@ -499,6 +514,7 @@ AC_DEFUN([gl_PREREQ_VASNPRINTF_WITH_POSIX_EXTRAS],
   gl_PREREQ_VASNPRINTF_FLAG_ZERO
   gl_PREREQ_VASNPRINTF_FLAG_ALT_PRECISION_ZERO
   gl_PREREQ_VASNPRINTF_PRECISION
+  gl_PREREQ_VASNPRINTF_WIDTH
   gl_PREREQ_VASNPRINTF_ENOMEM
 ])
 

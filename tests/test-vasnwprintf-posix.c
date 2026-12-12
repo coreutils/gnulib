@@ -993,6 +993,30 @@ test_function (wchar_t * (*my_asnwprintf) (wchar_t *, size_t *, const wchar_t *,
 
   /* Test the support of the %d format directive.  */
 
+  { /* A large width.  */
+    size_t length;
+    wchar_t *result =
+      my_asnwprintf (NULL, &length, L"%3000000d %d", 42, 33, 44, 55);
+    ASSERT (result != NULL);
+    for (size_t i = 0; i < 3000000 - 2; i++)
+      ASSERT (result[i] == L' ');
+    ASSERT (wcscmp (result + 3000000 - 2, L"42 33") == 0);
+    ASSERT (length == wcslen (result));
+    free (result);
+  }
+
+  { /* A large precision.  */
+    size_t length;
+    wchar_t *result =
+      my_asnwprintf (NULL, &length, L"%.3000000d %d", 42, 33, 44, 55);
+    ASSERT (result != NULL);
+    for (size_t i = 0; i < 3000000 - 2; i++)
+      ASSERT (result[i] == L'0');
+    ASSERT (wcscmp (result + 3000000 - 2, L"42 33") == 0);
+    ASSERT (length == wcslen (result));
+    free (result);
+  }
+
   { /* FLAG_SHOWSIGN with FLAG_ZERO.  */
     size_t length;
     wchar_t *result =

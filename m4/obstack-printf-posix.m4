@@ -1,5 +1,5 @@
 # obstack-printf-posix.m4
-# serial 14
+# serial 15
 dnl Copyright (C) 2008-2026 Free Software Foundation, Inc.
 dnl This file is free software; the Free Software Foundation
 dnl gives unlimited permission to copy and/or distribute it,
@@ -54,6 +54,7 @@ AC_DEFUN([gl_FUNC_OBSTACK_PRINTF_IS_POSIX],
   AC_REQUIRE([gl_PRINTF_FLAG_ZERO])
   AC_REQUIRE([gl_PRINTF_FLAG_ALT_PRECISION_ZERO])
   AC_REQUIRE([gl_PRINTF_PRECISION])
+  AC_REQUIRE([gl_PRINTF_WIDTH])
   AC_REQUIRE([gl_PRINTF_ENOMEM])
   gl_cv_func_obstack_printf_posix=no
   AC_CHECK_FUNCS_ONCE([obstack_printf])
@@ -96,11 +97,15 @@ AC_DEFUN([gl_FUNC_OBSTACK_PRINTF_IS_POSIX],
                                                                           *yes)
                                                                             case "$gl_cv_func_printf_precision" in
                                                                               *yes)
-                                                                                case "$gl_cv_func_printf_enomem" in
+                                                                                case "$gl_cv_func_printf_width" in
                                                                                   *yes)
-                                                                                    # obstack_printf exists and is
-                                                                                    # already POSIX compliant.
-                                                                                    gl_cv_func_obstack_printf_posix=yes
+                                                                                    case "$gl_cv_func_printf_enomem" in
+                                                                                      *yes)
+                                                                                        # obstack_printf exists and is
+                                                                                        # already POSIX compliant.
+                                                                                        gl_cv_func_obstack_printf_posix=yes
+                                                                                        ;;
+                                                                                    esac
                                                                                     ;;
                                                                                 esac
                                                                                 ;;

@@ -993,6 +993,30 @@ test_function (char * (*my_asnprintf) (char *, size_t *, const char *, ...))
 
   /* Test the support of the %d format directive.  */
 
+  { /* A large width.  */
+    size_t length;
+    char *result =
+      my_asnprintf (NULL, &length, "%3000000d %d", 42, 33, 44, 55);
+    ASSERT (result != NULL);
+    for (size_t i = 0; i < 3000000 - 2; i++)
+      ASSERT (result[i] == ' ');
+    ASSERT (streq (result + 3000000 - 2, "42 33"));
+    ASSERT (length == strlen (result));
+    free (result);
+  }
+
+  { /* A large precision.  */
+    size_t length;
+    char *result =
+      my_asnprintf (NULL, &length, "%.3000000d %d", 42, 33, 44, 55);
+    ASSERT (result != NULL);
+    for (size_t i = 0; i < 3000000 - 2; i++)
+      ASSERT (result[i] == '0');
+    ASSERT (streq (result + 3000000 - 2, "42 33"));
+    ASSERT (length == strlen (result));
+    free (result);
+  }
+
   { /* FLAG_SHOWSIGN with FLAG_ZERO.  */
     size_t length;
     char *result =

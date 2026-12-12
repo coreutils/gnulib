@@ -973,6 +973,30 @@ test_function (int (*my_asprintf) (char **, const char *, ...))
 
   /* Test the support of the %d format directive.  */
 
+  { /* A large width.  */
+    char *result;
+    int retval =
+      my_asprintf (&result, "%3000000d %d", 42, 33, 44, 55);
+    ASSERT (result != NULL);
+    for (size_t i = 0; i < 3000000 - 2; i++)
+      ASSERT (result[i] == ' ');
+    ASSERT (streq (result + 3000000 - 2, "42 33"));
+    ASSERT (retval == strlen (result));
+    free (result);
+  }
+
+  { /* A large precision.  */
+    char *result;
+    int retval =
+      my_asprintf (&result, "%.3000000d %d", 42, 33, 44, 55);
+    ASSERT (result != NULL);
+    for (size_t i = 0; i < 3000000 - 2; i++)
+      ASSERT (result[i] == '0');
+    ASSERT (streq (result + 3000000 - 2, "42 33"));
+    ASSERT (retval == strlen (result));
+    free (result);
+  }
+
   { /* FLAG_SHOWSIGN with FLAG_ZERO.  */
     char *result;
     int retval =

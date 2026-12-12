@@ -752,6 +752,30 @@ test_function (int (*my_sprintf) (char *, const char *, ...))
 
   /* Test the support of the %d format directive.  */
 
+  { /* A large width.  */
+    char *lresult = (char *) malloc (3000000 + 3 + 1);
+    ASSERT (lresult != NULL);
+    int retval =
+      my_sprintf (lresult, "%3000000d %d", 42, 33, 44, 55);
+    for (size_t i = 0; i < 3000000 - 2; i++)
+      ASSERT (lresult[i] == ' ');
+    ASSERT (streq (lresult + 3000000 - 2, "42 33"));
+    ASSERT (retval == strlen (lresult));
+    free (lresult);
+  }
+
+  { /* A large precision.  */
+    char *lresult = (char *) malloc (3000000 + 3 + 1);
+    ASSERT (lresult != NULL);
+    int retval =
+      my_sprintf (lresult, "%.3000000d %d", 42, 33, 44, 55);
+    for (size_t i = 0; i < 3000000 - 2; i++)
+      ASSERT (lresult[i] == '0');
+    ASSERT (streq (lresult + 3000000 - 2, "42 33"));
+    ASSERT (retval == strlen (lresult));
+    free (lresult);
+  }
+
   { /* FLAG_SHOWSIGN with FLAG_ZERO.  */
     int retval =
       my_sprintf (result, "%+05d %d", 42, 33, 44, 55);

@@ -1,5 +1,5 @@
 # dprintf-posix.m4
-# serial 11
+# serial 12
 dnl Copyright (C) 2007-2026 Free Software Foundation, Inc.
 dnl This file is free software; the Free Software Foundation
 dnl gives unlimited permission to copy and/or distribute it,
@@ -39,6 +39,7 @@ AC_DEFUN([gl_FUNC_DPRINTF_IS_POSIX],
   AC_REQUIRE([gl_PRINTF_FLAG_ZERO])
   AC_REQUIRE([gl_PRINTF_FLAG_ALT_PRECISION_ZERO])
   AC_REQUIRE([gl_PRINTF_PRECISION])
+  AC_REQUIRE([gl_PRINTF_WIDTH])
   AC_REQUIRE([gl_PRINTF_ENOMEM])
   gl_cv_func_dprintf_posix=no
   gl_CHECK_FUNCS_ANDROID([dprintf], [[#include <stdio.h>]])
@@ -81,11 +82,15 @@ AC_DEFUN([gl_FUNC_DPRINTF_IS_POSIX],
                                                                           *yes)
                                                                             case "$gl_cv_func_printf_precision" in
                                                                               *yes)
-                                                                                case "$gl_cv_func_printf_enomem" in
+                                                                                case "$gl_cv_func_printf_width" in
                                                                                   *yes)
-                                                                                    # dprintf exists and is
-                                                                                    # already POSIX compliant.
-                                                                                    gl_cv_func_dprintf_posix=yes
+                                                                                    case "$gl_cv_func_printf_enomem" in
+                                                                                      *yes)
+                                                                                        # dprintf exists and is
+                                                                                        # already POSIX compliant.
+                                                                                        gl_cv_func_dprintf_posix=yes
+                                                                                        ;;
+                                                                                    esac
                                                                                     ;;
                                                                                 esac
                                                                                 ;;
