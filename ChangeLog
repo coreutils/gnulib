@@ -1,3 +1,11 @@
+2026-12-12  Jim Meyering  <meyering@meta.com>
+
+	diffseq: pacify GCC 17 -Wmaybe-uninitialized
+	* lib/diffseq.h (diag): Initialize fxbest and bxbest.  The first
+	iteration of each loop always sets them, but GCC cannot prove that,
+	at least through 17.0.0 20261212 (experimental), and since 2026-07-17
+	diffseq.h no longer suppresses that warning for GCC 17 and newer.
+
 2026-12-12  Bruno Haible  <bruno@clisp.org>
 
 	*printf-posix: Work around a mingw bug with large precisions or widths.

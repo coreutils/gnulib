@@ -387,7 +387,8 @@ diag (OFFSET xoff, OFFSET xlim, OFFSET yoff, OFFSET ylim, bool find_minimal,
           if (c >= ctxt->too_expensive)
             {
               /* Find forward diagonal that maximizes X + Y.  */
-              OFFSET fxybest = -1, fxbest;
+              OFFSET fxybest = -1;
+              OFFSET fxbest = 0; /* pacify gcc */
               for (d = fmax; d >= fmin; d -= 2)
                 {
                   OFFSET x = MIN (fd[d], xlim);
@@ -405,7 +406,8 @@ diag (OFFSET xoff, OFFSET xlim, OFFSET yoff, OFFSET ylim, bool find_minimal,
                 }
 
               /* Find backward diagonal that minimizes X + Y.  */
-              OFFSET bxybest = OFFSET_MAX, bxbest;
+              OFFSET bxybest = OFFSET_MAX;
+              OFFSET bxbest = 0; /* pacify gcc */
               for (d = bmax; d >= bmin; d -= 2)
                 {
                   OFFSET x = MAX (xoff, bd[d]);
