@@ -2444,7 +2444,15 @@ MAX_ROOM_NEEDED (const arguments *ap, size_t arg_index, FCHAR_T conversion,
       abort ();
     }
 
+  /* If !pad_ourselves, the underlying snprintf or sprintf does the padding when
+     writing into the tmp buffer.
+     If (DCHAR_IS_TCHAR && !USE_SNPRINTF) && pad_ourselves, we do the padding in
+     the tmp buffer, therefore need to take into account the width here.
+     If (!DCHAR_IS_TCHAR || USE_SNPRINTF) && pad_ourselves, we do the padding in
+     the result buffer, therefore don't need to take it into account here.  */
+# if !DCHAR_IS_TCHAR || USE_SNPRINTF
   if (!pad_ourselves)
+# endif
     {
 # if ENABLE_UNISTDIO
       /* Padding considers the number of characters, therefore the number of
