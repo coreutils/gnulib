@@ -82,7 +82,7 @@ main ()
 
   /* Check that in case of failure, the output buffer is NUL-terminated.
      This is not required by ISO C nor by POSIX, but is common behaviour across
-     all platforms except, in some cases, native Windows with MSVCRT.
+     all platforms except, in some cases, mingw with MSVCRT.
      This property is useful for applications that (mistakenly) don't check
      the return value of snprintf() and take the contents of the output buffer
      anyway.  */
