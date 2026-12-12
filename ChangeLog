@@ -1,5 +1,11 @@
 2026-12-12  Bruno Haible  <bruno@clisp.org>
 
+	vasnprintf: Support pad_ourselves with !USE_SNPRINTF.
+	* lib/vasnprintf.c (MAX_ROOM_NEEDED): Consider the width when VASNPRINTF
+	does the padding in the tmp buffer.
+
+2026-12-12  Bruno Haible  <bruno@clisp.org>
+
 	snprintf tests: Update comment in last commit.
 	Tested on mingw/MSVCRT with -D__USE_MINGW_ANSI_STDIO=0.
 	* tests/test-snprintf.c (main): Clarify that MSVCRT without mingw obeys
