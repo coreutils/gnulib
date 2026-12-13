@@ -20,41 +20,87 @@
 #define _GL_SCRATCH_BUFFER_H
 
 /* Scratch buffers with a default stack allocation and fallback to
-   heap allocation.  It is expected that this function is used in this
-   way:
+   heap allocation.
 
-     struct scratch_buffer tmpbuf;
-     scratch_buffer_init (&tmpbuf);
+   The two main use-cases of this facility are:
 
-     while (!function_that_uses_buffer (tmpbuf.data, tmpbuf.length))
-       if (!scratch_buffer_grow (&tmpbuf))
-         return -1;
+   * A buffer of fixed size.
 
-     scratch_buffer_free (&tmpbuf);
-     return 0;
+     Code that was previously using alloca() like this:
 
-   The allocation functions (scratch_buffer_grow,
-   scratch_buffer_grow_preserve, scratch_buffer_set_array_size) make
-   sure that the heap allocation, if any, is freed, so that the code
-   above does not have a memory leak.  The buffer still remains in a
-   state that can be deallocated using scratch_buffer_free, so a loop
-   like this is valid as well:
+         size_t need = ...;
+         void *tmpbuf = alloca (need);
+         ... function_that_uses_buffer (tmpbuf, need) ...;
 
-     struct scratch_buffer tmpbuf;
-     scratch_buffer_init (&tmpbuf);
+     would trigger a stack overflow when need > 8 MiB (or less when running
+     in a thread other than the main thread).  Therefore a simple change to
+     use heap-allocation always would be possible:
 
-     while (!function_that_uses_buffer (tmpbuf.data, tmpbuf.length))
-       if (!scratch_buffer_grow (&tmpbuf))
-         break;
+         size_t need = ...;
+         void *tmpbuf = malloc (need);
+         if (tmpbuf == NULL)
+           ... error handling ...;
+         ... function_that_uses_buffer (tmpbuf, need) ...;
+         free (tmpbuf);
 
-     scratch_buffer_free (&tmpbuf);
+     But this has the drawback that it is inefficient for small buffer sizes.
+     One alternative is the gnulib module 'malloca', that leads to this code:
 
-   scratch_buffer_grow and scratch_buffer_grow_preserve are guaranteed
-   to grow the buffer by at least 512 bytes.  This means that when
-   using the scratch buffer as a backing store for a non-character
-   array whose element size, in bytes, is 512 or smaller, the scratch
-   buffer only has to grow once to make room for at least one more
-   element.
+         size_t need = ...;
+         void *tmpbuf = malloca (need);
+         if (tmpbuf == NULL)
+           ... error handling ...;
+         ... function_that_uses_buffer (tmpbuf, need) ...;
+         freea (tmpbuf);
+
+     The other alternative, to be used especially in code shared with glibc,
+     is the scratch_buffer facility:
+
+         size_t need = ...;
+         struct scratch_buffer tmpbuf;
+         scratch_buffer_init (&tmpbuf);
+         if (need > tmpbuf.length
+             && !scratch_buffer_set_array_size (&tmpbuf, need, 1))
+           ... error handling ...;
+         ... function_that_uses_buffer (tmpbuf.data, need) ...;
+         scratch_buffer_free (&tmpbuf);
+
+   * A buffer of growing size.
+
+     In this case, it is expected that this function is used in this way:
+
+         struct scratch_buffer tmpbuf;
+         scratch_buffer_init (&tmpbuf);
+
+         while (!function_that_uses_buffer (tmpbuf.data, tmpbuf.length))
+           if (!scratch_buffer_grow (&tmpbuf))
+             return -1;
+
+         scratch_buffer_free (&tmpbuf);
+         return 0;
+
+     The allocation functions (scratch_buffer_grow,
+     scratch_buffer_grow_preserve, scratch_buffer_set_array_size) make
+     sure that the heap allocation, if any, is freed, so that the code
+     above does not have a memory leak.  The buffer still remains in a
+     state that can be deallocated using scratch_buffer_free, so a loop
+     like this is valid as well:
+
+         struct scratch_buffer tmpbuf;
+         scratch_buffer_init (&tmpbuf);
+
+         while (!function_that_uses_buffer (tmpbuf.data, tmpbuf.length))
+           if (!scratch_buffer_grow (&tmpbuf))
+             break;
+
+         scratch_buffer_free (&tmpbuf);
+
+     scratch_buffer_grow and scratch_buffer_grow_preserve are guaranteed
+     to grow the buffer by at least 512 bytes.  This means that when
+     using the scratch buffer as a backing store for a non-character
+     array whose element size, in bytes, is 512 or smaller, the scratch
+     buffer only has to grow once to make room for at least one more
+     element.
 */
 
 /* Scratch buffer.  Must be initialized with scratch_buffer_init

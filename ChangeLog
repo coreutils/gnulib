@@ -1,3 +1,8 @@
+2026-12-13  Bruno Haible  <bruno@clisp.org>
+
+	glibc-internal/scratch_buffer: Improve documentation.
+	* lib/scratch_buffer.h: Describe the use as a buffer of fixed size.
+
 2026-12-12  Jim Meyering  <meyering@meta.com>
 
 	diffseq: suppress -Wmaybe-uninitialized for GCC 17, too
