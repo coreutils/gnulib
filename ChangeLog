@@ -1,5 +1,17 @@
 2026-12-12  Jim Meyering  <meyering@meta.com>
 
+	diffseq: suppress -Wmaybe-uninitialized for GCC 17, too
+	GCC 17.0.0 20261212 (experimental) warns that fxbest and bxbest may be
+	used uninitialized, even without -flto, as does GCC 16.2.0, so the
+	problem is not just GCC bug 80922, which GCC 17 does fix.
+	The remaining false positive is GCC bug 129508.
+	* lib/diffseq.h: Ignore -Wmaybe-uninitialized for all GCC versions
+	again, reverting part of the 2026-07-17 change.
+	(diag): Remove the initializations of fxbest and bxbest that were
+	added earlier today; the pragma now suppresses that warning.
+
+2026-12-12  Jim Meyering  <meyering@meta.com>
+
 	diffseq: pacify GCC 17 -Wmaybe-uninitialized
 	* lib/diffseq.h (diag): Initialize fxbest and bxbest.  The first
 	iteration of each loop always sets them, but GCC cannot prove that,
