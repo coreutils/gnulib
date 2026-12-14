@@ -103,35 +103,39 @@
      element.
 */
 
+#if GNULIB_GLIBC_INTERNAL_SCRATCH_BUFFER
+/* The module 'glibc-internal/scratch_buffer' provides the glibc internal API.
+   BEWARE! This is not a stable gnulib API. It can change without notice.  */
+
 /* Scratch buffer.  Must be initialized with scratch_buffer_init
    before its use.  */
 struct scratch_buffer;
 
 /* Initializes *BUFFER so that BUFFER->data points to BUFFER->__space
    and BUFFER->length reflects the available space.  */
-#if 0
+# if 0
 extern void scratch_buffer_init (struct scratch_buffer *buffer);
-#endif
+# endif
 
 /* Deallocates *BUFFER (if it was heap-allocated).  */
-#if 0
+# if 0
 extern void scratch_buffer_free (struct scratch_buffer *buffer);
-#endif
+# endif
 
 /* Grow *BUFFER by some arbitrary amount.  The buffer contents is NOT
    preserved.  Return true on success, false on allocation failure (in
    which case the old buffer is freed).  On success, the new buffer is
    larger than the previous size.  On failure, *BUFFER is deallocated,
    but remains in a free-able state, and errno is set.  */
-#if 0
+# if 0
 extern bool scratch_buffer_grow (struct scratch_buffer *buffer);
-#endif
+# endif
 
 /* Like scratch_buffer_grow, but preserve the old buffer
    contents on success, as a prefix of the new buffer.  */
-#if 0
+# if 0
 extern bool scratch_buffer_grow_preserve (struct scratch_buffer *buffer);
-#endif
+# endif
 
 /* Grow *BUFFER so that it can store at least NELEM elements of SIZE
    bytes.  The buffer contents are NOT preserved.  Both NELEM and SIZE
@@ -139,25 +143,89 @@ extern bool scratch_buffer_grow_preserve (struct scratch_buffer *buffer);
    (in which case the old buffer is freed, but *BUFFER remains in a
    free-able state, and errno is set).  It is unspecified whether this
    function can reduce the array size.  */
-#if 0
+# if 0
 extern bool scratch_buffer_set_array_size (struct scratch_buffer *buffer,
                                            size_t nelem, size_t size);
-#endif
-
+# endif
 
 /* The implementation is imported from glibc.  */
 
 /* Avoid possible conflicts with symbols exported by the GNU libc.  */
-#define __libc_scratch_buffer_grow _gl_scratch_buffer_grow
-#define __libc_scratch_buffer_grow_preserve _gl_scratch_buffer_grow_preserve
-#define __libc_scratch_buffer_set_array_size _gl_scratch_buffer_set_array_size
+# define __libc_scratch_buffer_grow _gl_scratch_buffer_grow
+# define __libc_scratch_buffer_grow_preserve _gl_scratch_buffer_grow_preserve
+# define __libc_scratch_buffer_set_array_size _gl_scratch_buffer_set_array_size
 
-#ifndef _GL_LIKELY
+# ifndef _GL_LIKELY
 /* Rely on __builtin_expect, as provided by the module 'builtin-expect'.  */
-# define _GL_LIKELY(cond) __builtin_expect ((cond), 1)
-# define _GL_UNLIKELY(cond) __builtin_expect ((cond), 0)
-#endif
+#  define _GL_LIKELY(cond) __builtin_expect ((cond), 1)
+#  define _GL_UNLIKELY(cond) __builtin_expect ((cond), 0)
+# endif
 
-#include <malloc/scratch_buffer.gl.h>
+# include <malloc/scratch_buffer.gl.h>
+
+#else
+/* The module 'scratch_buffer-simple' provides a simplified API, suitable
+   only for the first use-case.  This one is OK to use inside and outside
+   of Gnulib.  */
+
+# include <errno.h>
+# include <limits.h>
+# include <stdbool.h>
+# include <stddef.h>
+# include <stdlib.h>
+
+/* Scratch buffer.  Must be initialized with scratch_buffer_init
+   before its use.  */
+struct scratch_buffer {
+  void *data;    /* Pointer to the beginning of the scratch area.  */
+  size_t length; /* Allocated space at the data pointer, in bytes.  */
+  union { max_align_t __align; char __c[1024]; } __space;
+};
+
+/* Initializes *BUFFER so that BUFFER->data points to BUFFER->__space.  */
+static inline void
+scratch_buffer_init (struct scratch_buffer *buffer)
+{
+  buffer->data = buffer->__space.__c;
+  buffer->length = sizeof (buffer->__space);
+}
+
+static inline bool
+scratch_buffer_set_array_size (struct scratch_buffer *buffer,
+                               size_t nelem, size_t size)
+{
+  size_t new_length = nelem * size;
+
+  /* Avoid overflow check if both values are small. */
+  if (size > 1
+      && (nelem | size) >> (sizeof (size_t) * CHAR_BIT / 2) != 0
+      && nelem != 0 && size != new_length / nelem)
+    {
+      /* Overflow.  */
+      errno = ENOMEM;
+      return false;
+    }
+
+  if (new_length <= sizeof (buffer->__space))
+    return true;
+
+  char *new_ptr = malloc (new_length);
+  if (new_ptr == NULL)
+    return false;
+
+  /* Install new heap-based buffer.  */
+  buffer->data = new_ptr;
+  return true;
+}
+
+/* Deallocates *BUFFER (if it was heap-allocated).  */
+static inline void
+scratch_buffer_free (struct scratch_buffer *buffer)
+{
+  if (buffer->data != buffer->__space.__c)
+    free (buffer->data);
+}
+
+#endif
 
 #endif /* _GL_SCRATCH_BUFFER_H */

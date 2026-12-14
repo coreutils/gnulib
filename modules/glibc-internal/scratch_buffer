@@ -21,6 +21,7 @@ free-posix
 
 configure.ac:
 AC_PROG_MKDIR_P
+gl_MODULE_INDICATOR([glibc-internal/scratch_buffer])
 
 Makefile.am:
 BUILT_SOURCES += malloc/scratch_buffer.gl.h

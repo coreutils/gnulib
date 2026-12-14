@@ -1,5 +1,14 @@
 2026-12-13  Bruno Haible  <bruno@clisp.org>
 
+	scratch_buffer-simple: New module.
+	* lib/scratch_buffer.h: Add a simplified implementation when
+	GNULIB_GLIBC_INTERNAL_SCRATCH_BUFFER is not 1.
+	* modules/glibc-internal/scratch_buffer (configure.ac): Invoke
+	gl_MODULE_INDICATOR.
+	* modules/scratch_buffer-simple: New file.
+
+2026-12-13  Bruno Haible  <bruno@clisp.org>
+
 	glibc-internal/scratch_buffer: Improve documentation.
 	* lib/scratch_buffer.h: Describe the use as a buffer of fixed size.
 

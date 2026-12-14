@@ -1,0 +1,25 @@
+Description:
+Fixed-sized buffer with on-stack default allocation.
+
+Files:
+lib/scratch_buffer.h
+
+Depends-on:
+c99
+bool
+stddef-h
+malloc-posix
+free-posix
+
+configure.ac:
+
+Makefile.am:
+
+Include:
+<scratch_buffer.h>
+
+License:
+LGPLv2+
+
+Maintainer:
+all
