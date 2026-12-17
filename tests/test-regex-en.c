@@ -59,7 +59,6 @@ main ()
 {
   struct re_pattern_buffer regex;
   const char *s;
-  struct re_registers regs;
 
 #if HAVE_DECL_ALARM
   /* In case a bug causes glibc to go into an infinite loop.
@@ -78,6 +77,7 @@ main ()
       return 77;
     }
 
+#if GNULIB_REGEX_ICASE
   /* https://sourceware.org/ml/libc-hacker/2006-09/msg00008.html
      This test needs valgrind to catch the bug on Debian
      GNU/Linux 3.1 x86, but it might catch the bug better
@@ -95,6 +95,7 @@ main ()
       report_error ("%s: %s", pat, s);
     else
       {
+        struct re_registers regs;
         memset (&regs, 0, sizeof regs);
         int ret = re_search (&regex, data, sizeof data - 1,
                              0, sizeof data - 1, &regs);
@@ -106,6 +107,7 @@ main ()
         free (regs.end);
       }
   }
+#endif
 
   if (really_utf8 ())
     {

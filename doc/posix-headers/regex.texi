@@ -6,6 +6,11 @@ POSIX specification:@* @url{https://pubs.opengroup.org/onlinepubs/9799919799/bas
 Gnulib module: regex
 @mindex regex
 
+If your package never uses @code{REG_ICASE} or @code{RE_ICASE},
+you can call @code{gl_SET_REGEX_ICASE([no])} before @code{gl_INIT}.
+This lets Gnulib use the system regex implementation
+when only the checks specific to case-insensitive matching would fail.
+
 Portability problems fixed by Gnulib:
 @itemize
 @item

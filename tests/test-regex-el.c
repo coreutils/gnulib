@@ -47,6 +47,12 @@ report_error (char const *format, ...)
 int
 main ()
 {
+  if (!GNULIB_REGEX_ICASE)
+    {
+      fprintf (stderr, "Skipping test: RE_ICASE not required\n");
+      return 77;
+    }
+
   struct re_pattern_buffer regex;
   const char *s;
 

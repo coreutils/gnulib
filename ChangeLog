@@ -1,3 +1,14 @@
+2026-12-17  Pádraig Brady  <P@draigBrady.com>
+
+	regex: support avoiding case specific checks
+	* doc/posix-headers/regex.texi: Describe gl_SET_REGEX_ICASE.
+	* m4/regex.m4: Define gl_SET_REGEX_ICASE and use it to
+	avoid related checks.
+	* tests/test-regex-el.c: Skip case specific tests as appropriate.
+	* tests/test-regex-en.c: Likewise.
+	* tests/test-regex-tr.c: Likewise.
+	* tests/test-regex.c: Likewise.
+
 2026-12-13  Bruno Haible  <bruno@clisp.org>
 
 	scratch_buffer-simple: New module.

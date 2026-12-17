@@ -57,6 +57,12 @@ really_utf8 (void)
 int
 main ()
 {
+  if (!GNULIB_REGEX_ICASE)
+    {
+      fprintf (stderr, "Skipping test: RE_ICASE not required\n");
+      return 77;
+    }
+
   struct re_pattern_buffer regex;
   const char *s;
   struct re_registers regs;

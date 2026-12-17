@@ -266,6 +266,7 @@ main ()
       free (regs.end);
     }
 
+#if GNULIB_REGEX_ICASE
   /* The version of regex.c in older versions of gnulib
      ignored RE_ICASE.  Detect that problem too.  */
   re_set_syntax (RE_SYNTAX_EMACS | RE_ICASE);
@@ -284,6 +285,7 @@ main ()
       free (regs.start);
       free (regs.end);
     }
+#endif
 
   /* glibc bug 11053.  */
   re_set_syntax (RE_SYNTAX_POSIX_BASIC);
