@@ -47,6 +47,7 @@ orig_open (const char *filename, int flags, mode_t mode)
 #include <string.h>
 #include <sys/types.h>
 #include <sys/stat.h>
+#include <unistd.h> /* for close() */
 
 #if REPLACE_FCHDIR
 # include "dirinfo-impl.h"
