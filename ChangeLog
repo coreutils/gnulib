@@ -1,3 +1,10 @@
+2026-12-22  Bruno Haible  <bruno@clisp.org>
+
+	random_r: Fix compilation error with CFLAGS="-static" on FreeBSD.
+	Reported by Angel J <iamanaws@httpd.dev> in
+	<https://lists.gnu.org/archive/html/bug-gnulib/2026-12/msg00115.html>.
+	* m4/random_r.m4 (gl_FUNC_RANDOM_R): Use a different logic on FreeBSD.
+
 2026-12-18  Pádraig Brady  <P@draigBrady.com>
 
 	setlocale: Fix a test failure on Solaris.
