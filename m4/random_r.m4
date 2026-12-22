@@ -1,5 +1,5 @@
 # random_r.m4
-# serial 6
+# serial 7
 dnl Copyright (C) 2008-2026 Free Software Foundation, Inc.
 dnl This file is free software; the Free Software Foundation
 dnl gives unlimited permission to copy and/or distribute it,
@@ -23,9 +23,24 @@ AC_DEFUN([gl_FUNC_RANDOM_R],
 
   dnl On AIX, these functions exist, but with different declarations.
   dnl Override them all.
+  dnl On FreeBSD, libc.a contains three of these functions (random_r, srandom_r,
+  dnl initstate_r), but libc.so doesn't. Therefore the result of
+  dnl AC_CHECK_FUNCS([random_r]) depends on whether the compiler option
+  dnl '-static' is used.  And these functions are not declared in the header
+  dnl files; not even 'struct random_data' is defined in the header files.
   case "$host_os" in
     aix*)
       REPLACE_RANDOM_R=1
+      ;;
+    freebsd*)
+      if test $HAVE_STRUCT_RANDOM_DATA = 1; then
+        dnl 'struct random_data' is defined. Assume that random_r is declared.
+        :
+      else
+        dnl 'struct random_data' is not defined. The platform's random_r
+        dnl function, even if available at link time, is therefore useless.
+        REPLACE_RANDOM_R=1
+      fi
       ;;
     *)
       AC_CHECK_FUNCS([random_r])
