@@ -1,3 +1,9 @@
+2026-12-28  Bruno Haible  <bruno@clisp.org>
+
+	Fix compilation errors in C++ mode on FreeBSD (regression 2026-12-22).
+	* lib/stdlib.in.h (random_r, srandom_r, initstate_r, setstate_r):
+	Disable _GL_CXXALIASWARN invocation on non-glibc systems.
+
 2026-12-22  Bruno Haible  <bruno@clisp.org>
 
 	random_r: Fix compilation error with CFLAGS="-static" on FreeBSD.

@@ -1356,7 +1356,9 @@ _GL_FUNCDECL_SYS (random_r, int, (struct random_data *buf, int32_t *result),
 #  endif
 _GL_CXXALIAS_SYS (random_r, int, (struct random_data *buf, int32_t *result));
 # endif
+# if __GLIBC__ >= 2
 _GL_CXXALIASWARN (random_r);
+# endif
 #elif defined GNULIB_POSIXCHECK
 # if HAVE_RAW_DECL_RANDOM_R
 _GL_WARN_ON_USE (random_r, "random_r is unportable - "
@@ -1384,7 +1386,9 @@ _GL_FUNCDECL_SYS (srandom_r, int,
 _GL_CXXALIAS_SYS (srandom_r, int,
                   (unsigned int seed, struct random_data *rand_state));
 # endif
+# if __GLIBC__ >= 2
 _GL_CXXALIASWARN (srandom_r);
+# endif
 #elif defined GNULIB_POSIXCHECK
 # if HAVE_RAW_DECL_SRANDOM_R
 _GL_WARN_ON_USE (srandom_r, "srandom_r is unportable - "
@@ -1418,7 +1422,9 @@ _GL_CXXALIAS_SYS_CAST (initstate_r, int,
                        (unsigned int seed, char *buf, size_t buf_size,
                         struct random_data *rand_state));
 # endif
+# if __GLIBC__ >= 2
 _GL_CXXALIASWARN (initstate_r);
+# endif
 #elif defined GNULIB_POSIXCHECK
 # if HAVE_RAW_DECL_INITSTATE_R
 _GL_WARN_ON_USE (initstate_r, "initstate_r is unportable - "
@@ -1448,7 +1454,9 @@ _GL_FUNCDECL_SYS (setstate_r, int,
 _GL_CXXALIAS_SYS_CAST (setstate_r, int,
                        (char *arg_state, struct random_data *rand_state));
 # endif
+# if __GLIBC__ >= 2
 _GL_CXXALIASWARN (setstate_r);
+# endif
 #elif defined GNULIB_POSIXCHECK
 # if HAVE_RAW_DECL_SETSTATE_R
 _GL_WARN_ON_USE (setstate_r, "setstate_r is unportable - "
