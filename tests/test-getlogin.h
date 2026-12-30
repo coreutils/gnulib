@@ -30,6 +30,32 @@
 
 #include "macros.h"
 
+#if defined __linux__
+/* Return true if /proc/self/loginuid contains UID.  */
+static bool
+loginuid_matches (uid_t uid)
+{
+  FILE *fp = fopen ("/proc/self/loginuid", "r");
+  if (fp == NULL)
+    return false;
+
+  char buf[21];
+  size_t n = fread (buf, 1, sizeof buf, fp);
+  bool ok = !ferror (fp);
+  fclose (fp);
+  if (!ok || n == 0 || n == sizeof buf)
+    return false;
+
+  buf[n] = '\0';
+  if (n == 2 && streq (buf, "-1"))
+    return uid == (uid_t) -1;
+  char *endptr;
+  errno = 0;
+  unsigned long value = strtoul (buf, &endptr, 10);
+  return endptr == buf + n && errno == 0 && value == uid;
+}
+#endif
+
 static void
 test_getlogin_result (const char *buf, int err)
 {
@@ -52,26 +78,7 @@ test_getlogin_result (const char *buf, int err)
          that stdin is connected to a tty and nevertheless /proc/self/loginuid
          contains the value (uid_t)(-1).  In this situation, getlogin() and
          getlogin_r() fail; this is expected.  */
-      bool loginuid_undefined = false;
-      /* Does the special file /proc/self/loginuid contain the value
-         (uid_t)(-1)?  */
-      FILE *fp = fopen ("/proc/self/loginuid", "r");
-      if (fp != NULL)
-        {
-          char fread_buf[21];
-          size_t n = fread (fread_buf, 1, sizeof fread_buf, fp);
-          if (n > 0 && n < sizeof fread_buf)
-            {
-              fread_buf[n] = '\0';
-              errno = 0;
-              char *endptr;
-              unsigned long value = strtoul (fread_buf, &endptr, 10);
-              if (*endptr == '\0' && errno == 0)
-                loginuid_undefined = ((uid_t) value == (uid_t)(-1));
-            }
-          fclose (fp);
-        }
-      if (loginuid_undefined)
+      if (loginuid_matches ((uid_t) -1))
         {
           fprintf (stderr, "Skipping test: loginuid is undefined.\n");
           exit (77);
@@ -86,9 +93,8 @@ test_getlogin_result (const char *buf, int err)
       exit (77);
     }
 
-  /* Compare against the value from the environment.  */
 #if !(defined _WIN32 && !defined __CYGWIN__)
-  /* Unix platform */
+  /* On Unix, compare the login UID with the owner of the terminal.  */
   {
     struct stat stat_buf;
     struct passwd *pwd;
@@ -110,7 +116,14 @@ test_getlogin_result (const char *buf, int err)
         exit (77);
       }
 
-    ASSERT (pwd->pw_uid == stat_buf.st_uid);
+    bool uid_matches = pwd->pw_uid == stat_buf.st_uid;
+#if defined __linux__
+    /* Under sudo or fakeroot the terminal owner can differ from the
+       logged in user.  In that case check the kernel's login UID.  */
+    if (!uid_matches && pwd->pw_uid != (uid_t) -1)
+      uid_matches = loginuid_matches (pwd->pw_uid);
+#endif
+    ASSERT (uid_matches);
   }
 #endif
 #if defined _WIN32 && !defined __CYGWIN__

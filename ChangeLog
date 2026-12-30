@@ -1,3 +1,9 @@
+2026-12-31  Pádraig Brady  <P@draigBrady.com>
+
+	getlogin tests: avoid failure under sudo and fakeroot
+	* tests/test-getlogin.h: Upon mismatch
+	accept a match with /proc/self/loginuid.
+
 2026-12-31  Bruno Haible  <bruno@clisp.org>
 
 	glibc-internal/scratch_buffer, glob: Update after glibc changed.
