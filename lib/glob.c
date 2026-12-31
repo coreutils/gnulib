@@ -1361,8 +1361,7 @@ glob_in_dir (const char *pattern, const char *directory, int flags,
                       {
                         size_t namelen = strlen (d.name);
                         size_t need = dirlen + 1 + namelen + 1;
-                        if (s.length < need
-                            && !scratch_buffer_set_array_size (&s, need, 1))
+                        if (!scratch_buffer_set_array_size (&s, need, 1))
                           goto memory_error;
                         char *p = mempcpy (s.data, directory, dirlen);
                         *p = '/';

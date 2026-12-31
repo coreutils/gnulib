@@ -153,13 +153,15 @@ extern bool scratch_buffer_set_array_size (struct scratch_buffer *buffer,
 /* Avoid possible conflicts with symbols exported by the GNU libc.  */
 # define __libc_scratch_buffer_grow _gl_scratch_buffer_grow
 # define __libc_scratch_buffer_grow_preserve _gl_scratch_buffer_grow_preserve
-# define __libc_scratch_buffer_set_array_size _gl_scratch_buffer_set_array_size
+# define __libc_scratch_buffer_grow_to _gl_scratch_buffer_grow_to
 
 # ifndef _GL_LIKELY
 /* Rely on __builtin_expect, as provided by the module 'builtin-expect'.  */
 #  define _GL_LIKELY(cond) __builtin_expect ((cond), 1)
 #  define _GL_UNLIKELY(cond) __builtin_expect ((cond), 0)
 # endif
+
+# define __set_errno(val) (errno = (val))
 
 # include <malloc/scratch_buffer.gl.h>
 

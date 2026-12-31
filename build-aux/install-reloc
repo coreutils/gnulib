@@ -291,7 +291,7 @@ func_create_wrapper ()
                "$srcdir"/canonicalize-lgpl.c \
                "$srcdir"/malloc/scratch_buffer_grow.c \
                "$srcdir"/malloc/scratch_buffer_grow_preserve.c \
-               "$srcdir"/malloc/scratch_buffer_set_array_size.c \
+               "$srcdir"/malloc/scratch_buffer_grow_to.c \
                "$srcdir"/malloc.c \
                "$srcdir"/realloc.c \
                "$srcdir"/free.c \
@@ -316,7 +316,7 @@ func_create_wrapper ()
         canonicalize-lgpl.o \
         scratch_buffer_grow.o \
         scratch_buffer_grow_preserve.o \
-        scratch_buffer_set_array_size.o \
+        scratch_buffer_grow_to.o \
         malloc.o \
         realloc.o \
         free.o \

@@ -1,3 +1,23 @@
+2026-12-31  Bruno Haible  <bruno@clisp.org>
+
+	glibc-internal/scratch_buffer, glob: Update after glibc changed.
+	* lib/malloc/scratch_buffer_set_array_size.c: Remove file.
+	* lib/malloc/scratch_buffer_grow_to.c: New file, from glibc.
+	* config/srclist.txt: Update.
+	* lib/scratch_buffer.h (__libc_scratch_buffer_set_array_size): Remove
+	macro.
+	(__libc_scratch_buffer_grow_to, __set_errno): New macros.
+	* modules/glibc-internal/scratch_buffer (Files): Remove
+	lib/malloc/scratch_buffer_set_array_size.c. Add
+	lib/malloc/scratch_buffer_grow_to.c.
+	(Makefile.am): Update lib_SOURCES accordingly.
+	* modules/relocatable-prog-wrapper (Files): Remove
+	lib/malloc/scratch_buffer_set_array_size.c. Add
+	lib/malloc/scratch_buffer_grow_to.c.
+	* build-aux/install-reloc: Compile malloc/scratch_buffer_grow_to.c
+	instead of malloc/scratch_buffer_set_array_size.c.
+	* lib/glob.c (glob_in_dir): Drop an optimization that is now redundant.
+
 2026-12-28  Bruno Haible  <bruno@clisp.org>
 
 	Fix compilation errors in C++ mode on FreeBSD (regression 2026-12-22).

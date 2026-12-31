@@ -64,7 +64,7 @@ $LIBCSRC include/filename.h		lib
 $LIBCSRC include/scratch_buffer.h	lib/malloc
 $LIBCSRC malloc/scratch_buffer_grow.c	lib/malloc
 $LIBCSRC malloc/scratch_buffer_grow_preserve.c	lib/malloc
-$LIBCSRC malloc/scratch_buffer_set_array_size.c	lib/malloc
+$LIBCSRC malloc/scratch_buffer_grow_to.c	lib/malloc
 #$LIBCSRC include/intprops.h             lib
 #$LIBCSRC misc/sys/cdefs.h		lib
 #$LIBCSRC posix/regcomp.c		lib
