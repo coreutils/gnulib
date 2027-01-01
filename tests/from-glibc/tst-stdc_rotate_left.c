@@ -1,5 +1,5 @@
 /* Test the stdc_rotate_left_* functions and macro.
-   Copyright (C) 2026 Free Software Foundation, Inc.
+   Copyright (C) 2026-2027 Free Software Foundation, Inc.
 
    The GNU C Library is free software; you can redistribute it and/or
    modify it under the terms of the GNU Lesser General Public

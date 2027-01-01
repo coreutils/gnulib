@@ -1,7 +1,7 @@
 # getline.m4
 # serial 36
 
-dnl Copyright (C) 1998-2003, 2005-2007, 2009-2026 Free Software Foundation,
+dnl Copyright (C) 1998-2003, 2005-2007, 2009-2027 Free Software Foundation,
 dnl Inc.
 dnl
 dnl This file is free software; the Free Software Foundation

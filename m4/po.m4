@@ -1,6 +1,6 @@
 # po.m4
 # serial 35 (gettext-1.0)
-dnl Copyright (C) 1995-2026 Free Software Foundation, Inc.
+dnl Copyright (C) 1995-2027 Free Software Foundation, Inc.
 dnl This file is free software; the Free Software Foundation
 dnl gives unlimited permission to copy and/or distribute it,
 dnl with or without modifications, as long as this notice is preserved.
